@@ -4,6 +4,9 @@ Notable changes, newest first, grouped by ISO date. Tag visitor-visible changes 
 
 ## 2026-12-19
 
+### Knight's Tour hero [user]
+The home hero now has a faint chessboard where a knight tours all 64 squares by Warnsdorff's rule, with a move caption. Hovering or tapping the board sends the knight there by the shortest path. Reduced-motion visitors get one still frame; no-JS visitors keep the static checker pattern.
+
 ### Astro scaffold [internal]
 Added the Astro 7 project with Tailwind 4 tokens, base layout, home page with static hero fallback, 404 page, sitemap and robots, plus lint, format and unit-test tooling.
 
