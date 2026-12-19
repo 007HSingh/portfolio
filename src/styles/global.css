@@ -83,7 +83,7 @@
 }
 
 @layer components {
-  /* No-JS fallback for the hero board, replaced by the canvas later */
+  /* No-JS fallback for the hero board, hidden once the canvas takes over */
   .hero-board {
     background: repeating-conic-gradient(
         var(--ink-850) 0 25%,
@@ -92,6 +92,26 @@
       0 0 / 6rem 6rem;
     mask-image: radial-gradient(ellipse at 75% 40%, black 0%, transparent 70%);
     opacity: 0.45;
+  }
+
+  .knights-tour[data-ready] .hero-board {
+    display: none;
+  }
+
+  /* Keeps hero copy readable over the glowing squares */
+  .hero-scrim {
+    background: linear-gradient(
+      to right,
+      var(--color-bg) 0%,
+      color-mix(in srgb, var(--color-bg) 60%, transparent) 45%,
+      transparent 80%
+    );
+  }
+
+  @media (max-width: 40rem) {
+    .hero-scrim {
+      background: color-mix(in srgb, var(--color-bg) 55%, transparent);
+    }
   }
 
   .caret {
