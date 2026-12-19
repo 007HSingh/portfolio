@@ -72,7 +72,13 @@ pnpm check && pnpm lint && pnpm test && pnpm build
 
 ## Deploy
 
-Cloudflare dashboard -> Workers & Pages -> create from Git -> pick this repo. Build command `pnpm build`, deploy via the `wrangler.jsonc` assets config (`./dist`). Set the production branch to `main`, so only pushes to `main` deploy to the live site. Check in the dashboard whether `dev` should also get preview builds.
+Cloudflare dashboard -> Workers & Pages -> create from Git -> pick this repo, then check the build settings:
+
+- **Build command:** `pnpm build` (the build log must show it running, otherwise `dist/` is missing)
+- **Deploy command (production branch):** `npx wrangler deploy`
+- **Non-production branch deploy command:** `npx wrangler preview`, which requires the `previews` block in `wrangler.jsonc` (kept empty on purpose); `npx wrangler versions upload` is the older alternative
+- **Build variable:** `SITE_URL` set to the live `*.workers.dev` URL, so canonical links and the sitemap are correct
+- **Production branch:** `main`, so only pushes to `main` deploy to the live site; other branches get previews
 
 ## Git Workflow
 

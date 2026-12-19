@@ -32,6 +32,7 @@ Nothing blocks development. Decisions pending: OQ-9 (comments/analytics, default
 - Built the Astro 7 scaffold on `feat/scaffold`: config, strict TypeScript, Tailwind 4 tokens, fonts, base layout, header, footer, home, 404, robots, sitemap, ESLint, Prettier, Vitest.
 - Held TypeScript at 6.x (ADR-020) because Volar and typescript-eslint reject 7.x. Pinned `packageManager` to pnpm 12.30.1; nixpkgs may ship an older pnpm, which then switches versions itself (needs network).
 - Suraksha Mitra question closed: the developer built the whole Android app (FEATURES.md).
+- Cloudflare build failed on `wrangler preview` (no `previews` block, and the dashboard build command was empty); added `"previews": {}` and documented the dashboard settings in the README.
 - Not verified: visual rendering in a browser (no browser in the sandbox) and the Nix flake.
 
 ### Session 4 — 2026-12-19
