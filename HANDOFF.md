@@ -1,34 +1,39 @@
 # HANDOFF.md — Operational Relay (Living Document)
 
 > **Project:** Portfolio + blog
-> **Last Updated:** 2026-12-19 (Session 4)
+> **Last Updated:** 2026-12-19 (Session 5)
 > **Governance:** pruned every session per AGENTS.md §8. Keep only the last 3 sessions in detail.
 
 ## 1. Current State
 
 | Item | Status |
 | :-- | :-- |
-| Governance docs | ✅ Up to date with the developer's decisions (Session 3) |
-| Tech stack | ✅ Locked (AGENTS.md §3) incl. Cloudflare Workers + Nix flake dev env |
-| Palette, fonts, hero (Knight's Tour), KaTeX | ✅ Confirmed |
-| Repo bootstrap files | ✅ Provided (flake.nix, .envrc, CI, configs, LICENSE, wrangler.jsonc template) |
-| GitHub repo / Cloudflare connection | ⏳ Developer to create and connect |
-| Code scaffold | ⏳ Not started |
-
-No application code exists yet.
+| Governance docs | Up to date |
+| Scaffold (`feat/scaffold`) | Built and verified in the sandbox: `check`, `lint`, `format:check`, `test`, `build` all pass; zero client JS |
+| Pages | `/` (static hero fallback + skills tiers), `/404` (stalemate), `robots.txt`, sitemap |
+| Tokens, fonts, layout | Tokens in `global.css`; Geist and Geist Mono loaded; Newsreader installed but unused until the blog |
+| Knight's Tour hero | Not started (static CSS board fallback only) |
+| Blog, projects, about | Not started (nav list in `src/lib/site.ts` is empty until pages exist) |
+| Deploy | Developer connects repo to Workers Builds; set `SITE_URL` in the build environment |
 
 ## 2. Blocked On Developer
 
-Nothing blocks the scaffold. Still wanted: **OQ-7b** which Android parts of Suraksha Mitra the developer built and its confirmed stack.
+Nothing blocks development. Decisions pending: OQ-9 (comments/analytics, default none), OQ-14 (command palette, default later).
 
 ## 3. NEXT STEP
 
-1. The developer creates the repo, commits the bootstrap, runs `direnv allow`, commits `flake.lock`.
-2. Scaffold Astro 7 (minimal, TS strict) into the repo root; add Tailwind 4 via `@tailwindcss/vite`, tokens from `DESIGN.md` §2.2, Fontsource fonts, ESLint/Prettier/Vitest, `packageManager` field for pnpm, and the npm scripts that CI expects (`check`, `lint`, `format:check`, `test`, `build`). Log Astro 7 / TS 7 surprises below.
-3. Set the real Worker `name` in `wrangler.jsonc` and connect the repo in Cloudflare Workers Builds.
-4. Build `src/lib/knights-tour.ts` (pure, unit-tested), then the canvas island.
+1. Merge `feat/scaffold` into `dev` via PR (CodeRabbit review), then connect Cloudflare Workers Builds and set `SITE_URL`.
+2. Branch `feat/knights-tour`: pure logic in `src/lib/knights-tour.ts` with Vitest tests first, then the canvas island replacing the `.hero-board` fallback.
+3. Then `feat/blog` (content collection, MDX, Shiki, KaTeX, Newsreader prose layout), then `feat/projects`, then `feat/about`.
 
 ## 4. Session Log
+
+### Session 5 — 2026-12-19
+- Built the Astro 7 scaffold on `feat/scaffold`: config, strict TypeScript, Tailwind 4 tokens, fonts, base layout, header, footer, home, 404, robots, sitemap, ESLint, Prettier, Vitest.
+- Held TypeScript at 6.x (ADR-020) because Volar and typescript-eslint reject 7.x. Pinned `packageManager` to pnpm 12.30.1; nixpkgs may ship an older pnpm, which then switches versions itself (needs network).
+- Suraksha Mitra question closed: the developer built the whole Android app (FEATURES.md).
+- Cloudflare build failed on `wrangler preview` (no `previews` block, and the dashboard build command was empty); added `"previews": {}` and documented the dashboard settings in the README.
+- Not verified: visual rendering in a browser (no browser in the sandbox) and the Nix flake.
 
 ### Session 4 — 2026-12-19
 - CI actions updated to checkout v7 and setup-node v7 (versions from a screenshot supplied by the developer); pnpm/action-setup left at v4, unverified.

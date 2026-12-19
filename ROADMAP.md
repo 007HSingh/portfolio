@@ -10,8 +10,8 @@
 - [x] Repo bootstrap files (Nix flake, CI, config) provided
 - [ ] Developer creates the GitHub repo and pushes the bootstrap
 - [ ] Connect repo to Cloudflare Workers Builds
-- [ ] Scaffold Astro 7 project, tokens in `global.css`, fonts, lint/format/test tooling
-- [ ] CI workflow (check, lint, test, build)
+- [x] Scaffold Astro 7 project, tokens in `global.css`, fonts, lint/format/test tooling
+- [x] CI workflow (check, lint, test, build); runs for real now that `package.json` exists
 - [ ] Deploy a "hello world" to Cloudflare on the free `*.workers.dev` URL
 
 **Gate 0:** CI green on `main`, empty site deployed, all verification commands in `AGENTS.md` §10 work.

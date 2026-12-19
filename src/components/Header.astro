@@ -1,0 +1,36 @@
+---
+import { navItems, site } from "../lib/site";
+
+const current = Astro.url.pathname;
+---
+
+<header class="border-b border-border bg-surface/80 backdrop-blur">
+  <div class="mx-auto flex max-w-6xl items-center justify-between gap-6 px-5 py-4">
+    <a
+      href="/"
+      class="inline-flex min-h-11 items-center font-mono text-sm tracking-wide text-fg hover:text-accent"
+    >
+      <span class="text-accent">~/</span>
+      {site.name.toLowerCase()}
+    </a>
+    {navItems.length > 0 && (
+      <nav aria-label="Primary">
+        <ul class="flex gap-5 font-mono text-sm">
+          {navItems.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                aria-current={
+                  current.startsWith(item.href) ? "page" : undefined
+                }
+                class="inline-flex min-h-11 min-w-11 items-center text-fg-muted hover:text-fg aria-[current=page]:text-accent"
+              >
+                {item.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )}
+  </div>
+</header>
