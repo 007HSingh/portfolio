@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+    branches: [main, dev]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality-gates:
+    runs-on: ubuntu-latest
+    # Stays green until the Astro scaffold (package.json) lands
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Detect scaffold
+        id: scaffold
+        run: |
+          if [ -f package.json ]; then echo "present=true" >> "$GITHUB_OUTPUT"; fi
+
+      # Version not verified, check the latest major before relying on it
+      - uses: pnpm/action-setup@v4
+        if: steps.scaffold.outputs.present == 'true'
+
+      - uses: actions/setup-node@v7
+        if: steps.scaffold.outputs.present == 'true'
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install
+        if: steps.scaffold.outputs.present == 'true'
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck (astro check)
+        if: steps.scaffold.outputs.present == 'true'
+        run: pnpm check
+
+      - name: Lint
+        if: steps.scaffold.outputs.present == 'true'
+        run: pnpm lint
+
+      - name: Format check
+        if: steps.scaffold.outputs.present == 'true'
+        run: pnpm format:check
+
+      - name: Unit tests
+        if: steps.scaffold.outputs.present == 'true'
+        run: pnpm test
+
+      - name: Build
+        if: steps.scaffold.outputs.present == 'true'
+        run: pnpm build

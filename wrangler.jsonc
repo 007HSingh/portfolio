@@ -1,0 +1,10 @@
+{
+  // Cloudflare Workers Static Assets. Set the real name before connecting
+  // the repo in Workers Builds; the name decides the *.workers.dev URL.
+  // Re-check Cloudflare's current docs when changing this file.
+  "name": "harsh-portfolio",
+  "compatibility_date": "2026-12-19",
+  "assets": {
+    "directory": "./dist"
+  }
+}

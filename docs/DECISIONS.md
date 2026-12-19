@@ -1,0 +1,36 @@
+# DECISIONS.md — Ratified Decisions & Open Questions
+
+> Agents: if a task depends on an open question, ask the developer. Each question has a recommended default so work can continue if the developer says "your call".
+> **Last Updated:** 2026-12-19 (Session 3)
+
+## Ratified Decisions
+
+| ID | Decision | Date | Rationale |
+| :-- | :-- | :-- | :-- |
+| ADR-001 | Astro 7 static site, TypeScript strict, Tailwind 4, MDX content collections | 2026-12-19 | Content-first; minimal JS; blog = files in git; host-agnostic |
+| ADR-002 | Dark-only v1, palette "Midnight Ink & Ember" (tokens in `DESIGN.md`) | 2026-12-19 | Confirmed by the developer "for now"; tokens make later changes cheap |
+| ADR-004 | Fonts: Geist (UI), Geist Mono (meta/code), Newsreader (blog prose), self-hosted | 2026-12-19 | Personality in the reading experience, no third-party requests |
+| ADR-005 | pnpm + Node 22 LTS, GitHub Actions CI | 2026-12-19 | Reproducible and standard |
+| ADR-006 | Handoff-driven workflow (AGENTS/DESIGN/FEATURES/ROADMAP/HANDOFF/CHANGELOG), modeled on holdmetoit but slimmed | 2026-12-19 | Prevent drift across AI sessions without doc bloat |
+| ADR-008 | Personal motifs: **chess, maths, terminal aesthetic**, used with restraint | 2026-12-19 | Developer's choice (OQ-6) |
+| ADR-009 | Hosting on **Cloudflare**, no custom domain at launch (free provided subdomain) | 2026-12-19 | Developer's choice |
+| ADR-010 | Public GitHub repo; MIT for code; all rights reserved for blog posts | 2026-12-19 | Developer agreed to proposed defaults (OQ-3) |
+| ADR-011 | Launch projects: **HoldMeToIt** and **Suraksha Mitra** only; **no resume page**. HoldMeToIt is described as general contribution (bug fixes, features), no lead-role claim | 2026-12-19 | Developer's choice |
+| ADR-013 | Deploy on **Cloudflare Workers Static Assets** with Workers Builds (not Pages) | 2026-12-19 | Cloudflare recommends it for new static sites; Developer agreed; account created |
+| ADR-003 | Hero effect: **Knight's Tour**, Canvas 2D knight on a faint chessboard via Warnsdorff's rule, terminal-style move caption | 2026-12-19 | Chess-themed hero confirmed by the developer. Spec in `DESIGN.md` §5 |
+| ADR-007 | Blog math via build-time **KaTeX** (`remark-math`, `rehype-katex`) | 2026-12-19 | Developer confirmed; CSS loads only on pages with math |
+| ADR-014 | Site name **Harsh Singh**, playful alias "Chessman" in small touches | 2026-12-19 | Developer's choice |
+| ADR-015 | Dev env: **Nix flake devShell + nix-direnv** (not devenv) | 2026-12-19 | Fewer moving parts than devenv, no extra CLI to maintain, works naturally on NixOS |
+| ADR-016 | Skills shown in two tiers, "Working with" vs "Exploring" (AGENTS L11) | 2026-12-19 | Keeps the site truthful and defensible in interviews |
+| ADR-017 | Fixed comment style in `AGENTS.md` §12 (concise, why-not-what, no emojis or decoration, per-file-type syntax) | 2026-12-19 | Developer's rule |
+| ADR-018 | Public email shown on the site; Suraksha Mitra role listed as Android developer | 2026-12-19 | Developer's choice |
+| ADR-019 | Branching: `feat/*` -> PR into `dev` (CodeRabbit review, squash merge) -> `main` by fast-forward, which deploys. No direct commits to `dev` or `main` | 2026-12-19 | Developer's workflow; squash keeps `dev` to one commit per feature, and the PR title and bullets become the commit message |
+| ADR-012 | Home positioning leads with backend / distributed systems (working with Kotlin and Spring Boot; exploring Redis, Kafka and others) | 2026-12-19 | Developer's choice (OQ-10) |
+
+## Open Questions (need developer)
+
+| ID | Question | Recommended default | Blocks |
+| :-- | :-- | :-- | :-- |
+| OQ-7b | **Suraksha Mitra details:** which parts of the Android app did you build, and what is the Android stack (Kotlin, Compose, which libraries)? May we link the Netlify web page from the repo README? | You list them; page uses only confirmed facts | Project page copy |
+| OQ-9 | **Comments and analytics?** | None at launch | Blog polish |
+| OQ-14 | **Command palette** (`Ctrl+K`) in Phase 3? | Later, low priority | Phase 3 |

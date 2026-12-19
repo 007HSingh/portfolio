@@ -1,0 +1,10 @@
+# type(scope): short imperative summary, max 72 characters, no final period
+
+# - Concise description of one change
+# - One bullet per distinct change, covering the whole commit
+# - Imperative mood, one line each, no final period
+
+# Optional: Refs #123
+
+# Types: feat, fix, docs, content, refactor, test, chore
+# Plain ASCII only. Rules: AGENTS.md section 6.1

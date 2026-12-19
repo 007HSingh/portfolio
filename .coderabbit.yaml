@@ -1,0 +1,25 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+# Verify keys against the current CodeRabbit docs when first enabling
+language: en-US
+reviews:
+  profile: chill
+  auto_review:
+    enabled: true
+    base_branches:
+      - dev
+      - main
+  path_instructions:
+    - path: "**/*"
+      instructions: |
+        Follow AGENTS.md. Check comment style (section 12): concise, why not what,
+        no emojis or decoration, no commented-out code. Flag any raw hex color
+        outside the token file. Flag claims about technologies or experience that
+        are not backed by the repository.
+    - path: "src/**"
+      instructions: |
+        Check accessibility (keyboard, focus, contrast, reduced motion) and that
+        no client JavaScript is added without a clear need.
+    - path: "src/content/**"
+      instructions: |
+        Check frontmatter against the schema, alt text on images, and that
+        published slugs are not renamed.
