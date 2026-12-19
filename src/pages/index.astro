@@ -1,0 +1,50 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { site, skills } from "../lib/site";
+---
+
+<BaseLayout>
+  <section class="relative isolate overflow-hidden">
+    <div class="hero-board absolute inset-0 -z-10" aria-hidden="true"></div>
+    <div class="mx-auto max-w-6xl px-5 pb-20 pt-20 sm:pt-28">
+      <p class="font-mono text-sm text-fg-subtle">
+        {site.alias.toLowerCase()}@harsh:~$ whoami
+        <span class="caret" aria-hidden="true"></span>
+      </p>
+      <h1 class="mt-6 text-[clamp(2.25rem,5vw,3.75rem)] font-semibold leading-tight tracking-tight">
+        {site.name}
+      </h1>
+      <p class="mt-4 max-w-2xl text-lg text-fg-muted">
+        {site.tagline}. Kotlin and Spring Boot today, distributed systems next.
+      </p>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-6xl px-5">
+    <h2 class="font-mono text-xs uppercase tracking-[0.08em] text-fg-subtle">
+      ~/skills
+    </h2>
+    <div class="mt-6 grid gap-6 sm:grid-cols-2">
+      <div class="rounded-xl border border-border bg-surface p-6">
+        <h3 class="font-mono text-sm text-accent">working with</h3>
+        <ul class="mt-4 flex flex-wrap gap-2">
+          {skills.workingWith.map((name) => (
+            <li class="rounded-lg border border-border bg-surface-raised px-3 py-1 font-mono text-sm">
+              {name}
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div class="rounded-xl border border-border bg-surface p-6">
+        <h3 class="font-mono text-sm text-accent-2">exploring</h3>
+        <ul class="mt-4 flex flex-wrap gap-2">
+          {skills.exploring.map((name) => (
+            <li class="rounded-lg border border-border px-3 py-1 font-mono text-sm text-fg-muted">
+              {name}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

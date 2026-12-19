@@ -35,7 +35,7 @@ Versions were verified against the npm registry on 2026-12-19. Majors are locked
 | Layer | Choice | Locked major | Why |
 | :-- | :-- | :-- | :-- |
 | Framework | **Astro** (static output) | 7.x | Content-first, ships zero JS by default, islands for the few interactive bits, first-class content collections |
-| Language | **TypeScript** (`strict`) | 7.x | Type safety across components, content schemas, utilities |
+| Language | **TypeScript** (`strict`) | **6.x** | Type safety across components, content schemas, utilities. Held at 6.x because `@astrojs/check` (Volar) and `typescript-eslint` do not support 7.x yet (ADR-020) |
 | Styling | **Tailwind CSS** via `@tailwindcss/vite` | 4.x | Tokens live in CSS (`@theme`), no config file drift |
 | Content | **MDX** (`@astrojs/mdx`) + Astro **Content Collections** | 8.x | Blog and projects are files in git, validated at build |
 | Validation | **Zod** (frontmatter schemas) | 4.x | Bad frontmatter fails the build, not production |
@@ -51,7 +51,7 @@ Versions were verified against the npm registry on 2026-12-19. Majors are locked
 | Hosting | **Cloudflare Workers (Static Assets)** + Workers Builds (Git-connected), free plan, no custom domain (`*.workers.dev`) | — | Unlimited static requests on the free plan; output stays plain static files so the host remains swappable |
 | Dev environment | **Nix flake devShell + nix-direnv** (`flake.nix`, `.envrc`); CI uses `actions/setup-node`, not Nix | — | The developer works on NixOS; one command gives everyone the same Node/pnpm |
 
-> Astro 7 and TypeScript 7 are newer than much of the available documentation. At scaffold time, read the official migration notes and record any surprises in `HANDOFF.md`.
+> Astro 7 is newer than much of the available documentation; record any surprises in `HANDOFF.md`. Move TypeScript to 7.x only after `pnpm peers check` is clean with it (ADR-020).
 
 ### 3.1 Explicitly Rejected
 

@@ -60,6 +60,7 @@ If `node -v` is older than Astro requires, do this on a feature branch: `git swi
 - Playwright (Phase 2+): npm-downloaded browsers do not run on NixOS. When e2e tests are added, the flake will provide browsers via `playwright-driver.browsers`, and the `@playwright/test` version must match nixpkgs' `playwright-driver`. CI runs the e2e suite on Ubuntu, so local e2e is optional.
 - Deploys use Cloudflare Workers Builds (connected to the GitHub repo in the Cloudflare dashboard), so local `workerd` is never needed. Use `astro preview` to check the static build.
 - CI uses `actions/setup-node` and pnpm, not Nix, on purpose.
+- `package.json` pins `pnpm@12.30.1`. If nixpkgs ships an older pnpm, pnpm downloads the pinned version itself on first run, so the first command needs network access.
 
 ## Local Development (after scaffold)
 

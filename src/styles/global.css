@@ -1,0 +1,117 @@
+@import "tailwindcss";
+
+/* Primitive palette, see DESIGN.md section 2.1 */
+:root {
+  --ink-950: #0e0f14;
+  --ink-900: #151720;
+  --ink-850: #1c1f2b;
+  --ink-750: #2a2e3d;
+  --bone-100: #ebe8e1;
+  --bone-400: #a0a3b3;
+  --bone-500: #8a8ea3;
+  --ember-400: #f5a25d;
+  --ember-300: #f9bd88;
+  --dusk-400: #9b9bf7;
+  --sage-400: #7fd1b9;
+  --rose-400: #f0716b;
+  color-scheme: dark;
+}
+
+/* Semantic tokens, the only colors components may use (AGENTS.md L3) */
+@theme inline {
+  --color-bg: var(--ink-950);
+  --color-surface: var(--ink-900);
+  --color-surface-raised: var(--ink-850);
+  --color-border: var(--ink-750);
+  --color-fg: var(--bone-100);
+  --color-fg-muted: var(--bone-400);
+  --color-fg-subtle: var(--bone-500);
+  --color-accent: var(--ember-400);
+  --color-accent-hover: var(--ember-300);
+  --color-accent-2: var(--dusk-400);
+  --color-success: var(--sage-400);
+  --color-danger: var(--rose-400);
+
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, "SFMono-Regular", monospace;
+  --font-serif: "Newsreader Variable", ui-serif, Georgia, serif;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-bg);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    min-height: 100dvh;
+    background-color: var(--color-bg);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background-color: var(--dusk-400);
+    color: var(--ink-950);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  a {
+    text-underline-offset: 0.2em;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  /* No-JS fallback for the hero board, replaced by the canvas later */
+  .hero-board {
+    background: repeating-conic-gradient(
+        var(--ink-850) 0 25%,
+        transparent 0 50%
+      )
+      0 0 / 6rem 6rem;
+    mask-image: radial-gradient(ellipse at 75% 40%, black 0%, transparent 70%);
+    opacity: 0.45;
+  }
+
+  .caret {
+    display: inline-block;
+    width: 0.55ch;
+    height: 1.1em;
+    margin-left: 0.2ch;
+    vertical-align: text-bottom;
+    background-color: var(--color-accent);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .caret {
+      animation: blink 1.1s steps(1) infinite;
+    }
+  }
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}

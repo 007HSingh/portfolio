@@ -5,6 +5,8 @@
   "name": "harsh-portfolio",
   "compatibility_date": "2026-12-19",
   "assets": {
-    "directory": "./dist"
-  }
+    "directory": "./dist",
+    // Serve the generated 404.html for unknown paths
+    "not_found_handling": "404-page",
+  },
 }

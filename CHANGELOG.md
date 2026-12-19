@@ -4,6 +4,9 @@ Notable changes, newest first, grouped by ISO date. Tag visitor-visible changes 
 
 ## 2026-12-19
 
+### Astro scaffold [internal]
+Added the Astro 7 project with Tailwind 4 tokens, base layout, home page with static hero fallback, 404 page, sitemap and robots, plus lint, format and unit-test tooling.
+
 ### Comment style and CI versions [internal]
 Added fixed comment style (AGENTS.md section 12). CI uses checkout v7 and setup-node v7.
 

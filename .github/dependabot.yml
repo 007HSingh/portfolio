@@ -10,7 +10,8 @@ updates:
       astro:
         patterns: ["astro", "@astrojs/*"]
       tooling:
-        patterns: ["eslint*", "prettier*", "typescript", "vitest", "@playwright/*"]
+        patterns:
+          ["eslint*", "prettier*", "typescript", "vitest", "@playwright/*"]
   - package-ecosystem: github-actions
     directory: /
     target-branch: dev

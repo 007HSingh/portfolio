@@ -25,12 +25,13 @@
 | ADR-017 | Fixed comment style in `AGENTS.md` §12 (concise, why-not-what, no emojis or decoration, per-file-type syntax) | 2026-12-19 | Developer's rule |
 | ADR-018 | Public email shown on the site; Suraksha Mitra role listed as Android developer | 2026-12-19 | Developer's choice |
 | ADR-019 | Branching: `feat/*` -> PR into `dev` (CodeRabbit review, squash merge) -> `main` by fast-forward, which deploys. No direct commits to `dev` or `main` | 2026-12-19 | Developer's workflow; squash keeps `dev` to one commit per feature, and the PR title and bullets become the commit message |
+| ADR-020 | TypeScript held at 6.x, not 7.x. `pnpm peers check` showed `@astrojs/check` (Volar) and `typescript-eslint` require TypeScript below 7 | 2026-12-19 | Keeps `pnpm check` and `pnpm lint` working. Revisit when both tools support 7 |
+| ADR-021 | `packageManager` pinned to `pnpm@12.30.1`; Astro scaffold uses the `strict` tsconfig, Vitest for unit tests, Prettier ignoring `*.md` and `src/content/` | 2026-12-19 | Reproducible installs and CI; docs and posts are not auto-formatted |
 | ADR-012 | Home positioning leads with backend / distributed systems (working with Kotlin and Spring Boot; exploring Redis, Kafka and others) | 2026-12-19 | Developer's choice (OQ-10) |
 
 ## Open Questions (need developer)
 
 | ID | Question | Recommended default | Blocks |
 | :-- | :-- | :-- | :-- |
-| OQ-7b | **Suraksha Mitra details:** which parts of the Android app did you build, and what is the Android stack (Kotlin, Compose, which libraries)? May we link the Netlify web page from the repo README? | You list them; page uses only confirmed facts | Project page copy |
 | OQ-9 | **Comments and analytics?** | None at launch | Blog polish |
 | OQ-14 | **Command palette** (`Ctrl+K`) in Phase 3? | Later, low priority | Phase 3 |
