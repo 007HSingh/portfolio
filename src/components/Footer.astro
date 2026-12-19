@@ -8,18 +8,24 @@ const year = new Date().getFullYear();
   <div class="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-8 font-mono text-sm text-fg-subtle sm:flex-row sm:items-center sm:justify-between">
     <ul class="flex flex-wrap gap-x-5 gap-y-2">
       <li>
-        <a class="text-fg-muted hover:text-accent" href={site.links.github}>
+        <a
+          class="inline-flex min-h-11 min-w-11 items-center text-fg-muted hover:text-accent"
+          href={site.links.github}
+        >
           github
         </a>
       </li>
       <li>
-        <a class="text-fg-muted hover:text-accent" href={site.links.linkedin}>
+        <a
+          class="inline-flex min-h-11 min-w-11 items-center text-fg-muted hover:text-accent"
+          href={site.links.linkedin}
+        >
           linkedin
         </a>
       </li>
       <li>
         <a
-          class="text-fg-muted hover:text-accent"
+          class="inline-flex min-h-11 min-w-11 items-center text-fg-muted hover:text-accent"
           href={`mailto:${site.email}`}
         >
           email
