@@ -2,35 +2,120 @@
 import { navItems, site } from "../lib/site";
 
 const current = Astro.url.pathname;
+const external = [
+  { label: "GitHub", href: site.links.github },
+  { label: "LinkedIn", href: site.links.linkedin },
+  { label: "Email", href: `mailto:${site.email}` },
+];
 ---
 
-<header class="border-b border-border bg-surface/80 backdrop-blur">
-  <div class="mx-auto flex max-w-6xl items-center justify-between gap-6 px-5 py-4">
-    <a
-      href="/"
-      class="inline-flex min-h-11 items-center font-mono text-sm tracking-wide text-fg hover:text-accent"
-    >
-      <span class="text-accent">~/</span>
-      {site.name.toLowerCase()}
+<header class="site-header" data-header>
+  <div class="container-wide bar">
+    <a href="/" class="wordmark">
+      {site.name}
     </a>
-    {navItems.length > 0 && (
-      <nav aria-label="Primary">
-        <ul class="flex gap-5 font-mono text-sm">
-          {navItems.map((item) => (
-            <li>
-              <a
-                href={item.href}
-                aria-current={
-                  current.startsWith(item.href) ? "page" : undefined
-                }
-                class="inline-flex min-h-11 min-w-11 items-center text-fg-muted hover:text-fg aria-[current=page]:text-accent"
-              >
-                {item.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
-    )}
+    <nav aria-label="Primary">
+      <ul>
+        {navItems.map((item) => (
+          <li>
+            <a
+              href={item.href}
+              aria-current={current.startsWith(item.href) ? "page" : undefined}
+            >
+              {item.label}
+            </a>
+          </li>
+        ))}
+        {external.map((item) => (
+          <li>
+            <a href={item.href}>{item.label}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
   </div>
+  <div class="progress" aria-hidden="true" data-progress></div>
 </header>
+
+<style>
+  .site-header {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: var(--z-sticky-nav);
+    background: var(--color-paper);
+    border-bottom: var(--rule-hair) solid var(--color-rule);
+    transition: transform var(--dur-long) var(--ease-out);
+  }
+
+  .site-header[data-hidden]:not(:focus-within) {
+    transform: translateY(-101%);
+  }
+
+  .bar {
+    display: flex;
+    min-height: 4rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-lg);
+  }
+
+  .wordmark {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    white-space: nowrap;
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    letter-spacing: var(--tracking-display);
+    text-decoration: none;
+  }
+
+  ul {
+    display: flex;
+    gap: var(--space-lg);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  nav a {
+    display: inline-flex;
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+    align-items: center;
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+    text-decoration: none;
+    background: linear-gradient(var(--color-accent), var(--color-accent)) 0
+      85% / 0 2px no-repeat;
+    transition:
+      color var(--dur-short) linear,
+      background-size var(--dur-long) var(--ease-out);
+  }
+
+  nav a:hover,
+  nav a:focus-visible,
+  nav a[aria-current="page"] {
+    color: var(--color-ink);
+    background-size: 100% 2px;
+  }
+
+  .progress {
+    position: absolute;
+    inset: auto 0 -1px;
+    height: 2px;
+    background: var(--color-accent);
+    transform: scaleX(var(--p, 0));
+    transform-origin: left;
+  }
+
+  @media (max-width: 40rem) {
+    ul {
+      gap: var(--space-xs);
+    }
+
+    nav a {
+      padding-inline: 0.4rem;
+    }
+  }
+</style>

@@ -58,9 +58,9 @@ Versions were verified against the npm registry on 2026-12-19. Majors are locked
 - ❌ **Next.js / SSR frameworks**: a portfolio has no server-side need; static is cheaper, faster, and outlives framework churn.
 - ❌ **Heavy client frameworks for the whole site** (React/Vue/Svelte SPA): islands only, and only when a component truly needs state. Default island runtime if ever needed: none (vanilla TS).
 - ❌ **A CMS or database** (Contentful, Sanity, Supabase, etc.): content is Markdown/MDX in git.
-- ❌ **Three.js / WebGL / chess engines for the hero**: too heavy for the payoff. The hero uses Canvas 2D and plain math (see `DESIGN.md`).
+- ❌ **Three.js / WebGL / Vanta / chess engines**: too heavy for the payoff. Effects use Canvas 2D and plain math (ADR-024).
 - ❌ **Server runtime on Cloudflare** (SSR adapter, D1/KV/Workers logic): the site is static. Any backend need requires an ADR.
-- ❌ **Animation libraries** (GSAP, Framer Motion): CSS transitions + a small canvas script cover the need.
+- ❌ **Animation libraries other than GSAP and Lenis** (Framer Motion, anime.js, Lottie): GSAP with ScrollTrigger and SplitText, plus Lenis, are the only ones allowed (ADR-024).
 - ❌ **UI kits** (shadcn, MUI, Bootstrap): bespoke components on tokens; this site is small enough.
 - ❌ **Third-party trackers, cookie banners, ad pixels**: privacy-respecting analytics only after an ADR.
 - ❌ **Redux/MobX/global client state**: there is no app state here.
@@ -68,7 +68,7 @@ Versions were verified against the npm registry on 2026-12-19. Majors are locked
 ## 4. Foundational Laws (Non-Negotiable)
 
 - **L1 · Content is data.** Posts and projects live in `src/content/` with Zod schemas. Pages render content; they never hard-code it.
-- **L2 · Static-first, JS-budgeted.** No client JS unless justified. Budget on `/`: **≤ 50 KB gzipped total JS**. Lighthouse (mobile) ≥ 95 for Performance, Accessibility, Best Practices, SEO on `/` and a blog post.
+- **L2 · Static-first, JS-budgeted.** No client JS unless justified. Budget on `/`: **≤ 90 KB gzipped total JS** (ADR-025), animation code loaded after first paint. Lighthouse (mobile) ≥ 95 for Performance, Accessibility, Best Practices, SEO on `/` and a blog post.
 - **L3 · Tokens only.** Components use semantic design tokens. No raw hex, no arbitrary `[#rrggbb]` values outside the token file.
 - **L4 · Accessibility is a gate.** WCAG 2.2 AA contrast, keyboard navigation, visible focus, semantic landmarks, alt text. Every animation honors `prefers-reduced-motion`.
 - **L5 · Permanent URLs.** A published blog slug never changes. Renames require a redirect entry and a CHANGELOG line.
@@ -76,7 +76,7 @@ Versions were verified against the npm registry on 2026-12-19. Majors are locked
 - **L7 · No personal-data leakage.** No phone number, home address, government IDs, or private contact details in the repo. Contact = email + public profiles only.
 - **L8 · Dependencies are liabilities.** Each new package needs a one-line justification in `docs/DECISIONS.md`. Prefer platform features and small utilities.
 - **L9 · Mobile-first.** Every page renders cleanly at 360px with no horizontal overflow.
-- **L11 · Honest skills.** The site never claims a technology the developer doesn't actually use. Skills are shown in two tiers: **Working with** (used for real projects) and **Exploring** (learning, studying, small experiments). Moving an item between tiers needs the developer's say-so.
+- **L11 · Honest skills.** The site never claims a technology the developer doesn't actually use. Skills are shown as one list (ADR-026), and every entry is attested by the developer. Adding or removing one needs their say-so.
 - **L12 · Fixed comment style.** All comments follow §12 in every file type. No exceptions.
 - **L10 · Writing stays frictionless.** Adding a blog post must require only: create one `.mdx` file with valid frontmatter. If a change makes that harder, it needs an ADR.
 

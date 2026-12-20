@@ -1,20 +1,53 @@
 ---
-// Decorative hero backdrop; the host section must be position: relative
+// Live knight's tour for the hero plate; the figure around it owns the caption
 ---
 
-<div
-  data-knights-tour
-  class="knights-tour absolute inset-0 -z-10"
-  aria-hidden="true"
->
-  <div class="hero-board absolute inset-0"></div>
-  <canvas class="absolute inset-0 h-full w-full"></canvas>
-  <div class="hero-scrim absolute inset-0"></div>
-  <p
-    data-tour-caption
-    class="tour-caption absolute bottom-4 right-5 font-mono text-xs text-fg-subtle"
-  ></p>
+<div data-knights-tour class="knights-tour" aria-hidden="true">
+  <div class="hero-board"></div>
+  <canvas data-board></canvas>
+  <canvas data-live></canvas>
 </div>
+
+<style>
+  .knights-tour {
+    position: relative;
+    aspect-ratio: 1;
+  }
+
+  /* No-JS fallback board, faded out once the canvas takes over */
+  .hero-board {
+    position: absolute;
+    inset: 7.5%;
+    background: repeating-conic-gradient(
+        var(--color-paper-3) 0 25%,
+        transparent 0 50%
+      )
+      0 0 / 25% 25%;
+    border: var(--rule-hair) solid var(--color-rule);
+    transition: opacity var(--dur-long) linear;
+  }
+
+  canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity var(--dur-long) linear;
+  }
+
+  .knights-tour[data-ready] {
+    cursor: crosshair;
+  }
+
+  .knights-tour[data-ready] canvas {
+    opacity: 1;
+  }
+
+  .knights-tour[data-ready] .hero-board {
+    opacity: 0;
+  }
+</style>
 
 <script>
   import {
@@ -37,8 +70,9 @@
   const DECAY_MS = 6000;
   const RESTART_DELAY = 2400;
   const HOVER_DWELL = 140;
-  const MAX_DPR = 2;
-  const STATIC_START = toSquare(1, 0);
+  const MAX_DPR = 1.25;
+  const FRAME_MS = 40;
+  const STATIC_START = toSquare(0, 0);
 
   // Knight silhouette in a 100 x 100 box, facing left
   const KNIGHT_PATH = new Path2D(
@@ -65,20 +99,32 @@
   }
 
   const root = document.querySelector<HTMLElement>("[data-knights-tour]");
-  const canvas = root?.querySelector("canvas");
-  const caption = root?.querySelector<HTMLElement>("[data-tour-caption]");
-  const host = root?.parentElement;
+  const boardCanvas = root?.querySelector<HTMLCanvasElement>("[data-board]");
+  const canvas = root?.querySelector<HTMLCanvasElement>("[data-live]");
+  const host = root?.closest("figure");
+  const moveEl = host?.querySelector<HTMLElement>("[data-tour-move]");
+  const noteEl = host?.querySelector<HTMLElement>("[data-tour-notation]");
   const context = canvas?.getContext("2d");
 
-  if (root && canvas && caption && host && context) {
-    start(root, canvas, caption, host, context);
+  if (root && boardCanvas && canvas && host && moveEl && noteEl && context) {
+    // Wait for the page to settle so the first paint and input stay free
+    const begin = () =>
+      start(root, boardCanvas, canvas, host, moveEl, noteEl, context);
+    const idle = () =>
+      "requestIdleCallback" in window
+        ? requestIdleCallback(begin, { timeout: 1500 })
+        : setTimeout(begin, 200);
+    if (document.readyState === "complete") idle();
+    else addEventListener("load", idle, { once: true });
   }
 
   function start(
     rootEl: HTMLElement,
+    layer: HTMLCanvasElement,
     canvasEl: HTMLCanvasElement,
-    captionEl: HTMLElement,
     hostEl: HTMLElement,
+    moveEl: HTMLElement,
+    noteEl: HTMLElement,
     ctx: CanvasRenderingContext2D
   ) {
     const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -112,11 +158,12 @@
       const css = getComputedStyle(document.documentElement);
       const read = (name: string) => css.getPropertyValue(name).trim();
       return {
-        bg: read("--color-bg"),
-        light: read("--color-fg"),
-        dark: read("--color-surface-raised"),
-        line: read("--color-border"),
+        dark: read("--color-paper-3"),
+        line: read("--color-rule"),
+        ink: read("--color-ink"),
+        eye: read("--color-paper-hi"),
         glow: read("--color-accent"),
+        label: read("--color-muted"),
       };
     }
 
@@ -140,19 +187,72 @@
       canvasEl.width = Math.round(width * dpr);
       canvasEl.height = Math.round(height * dpr);
 
-      // Oversized board sits right of the copy and is cropped by the hero
-      const cell = Math.max(44, Math.min(84, height / 7.4, width / 6));
+      // Board centered in the plate with room for the coordinates
+      const size = Math.min(width, height);
+      const margin = size * 0.075;
+      const cell = (size - margin * 2) / BOARD_SIZE;
       layout = {
         cell,
-        x0: width * (width < 640 ? 0.72 : 0.82) - (cell * BOARD_SIZE) / 2,
-        y0: height * 0.5 - (cell * BOARD_SIZE) / 2,
+        x0: (width - size) / 2 + margin,
+        y0: (height - size) / 2 + margin,
       };
+      paintLayer();
       if (reducedMotion.matches) drawStatic();
       else if (!running) draw(performance.now());
     }
 
+    // Board, grid and coordinates never change, so they are painted once
+    function paintLayer() {
+      layer.width = canvasEl.width;
+      layer.height = canvasEl.height;
+      const lc = layer.getContext("2d");
+      if (!lc) return;
+      const { cell, x0, y0 } = layout;
+      const span = cell * BOARD_SIZE;
+
+      lc.setTransform(dpr, 0, 0, dpr, 0, 0);
+      lc.fillStyle = colors.dark;
+      for (let row = 0; row < BOARD_SIZE; row += 1) {
+        for (let col = 0; col < BOARD_SIZE; col += 1) {
+          if ((row + col) % 2 === 1) {
+            lc.fillRect(x0 + col * cell, y0 + row * cell, cell, cell);
+          }
+        }
+      }
+
+      lc.strokeStyle = colors.line;
+      lc.lineWidth = 1;
+      lc.beginPath();
+      for (let i = 0; i <= BOARD_SIZE; i += 1) {
+        const offset = Math.round(i * cell) + 0.5;
+        lc.moveTo(x0 + offset, y0);
+        lc.lineTo(x0 + offset, y0 + span);
+        lc.moveTo(x0, y0 + offset);
+        lc.lineTo(x0 + span, y0 + offset);
+      }
+      lc.stroke();
+
+      lc.fillStyle = colors.label;
+      lc.font = `${Math.max(10, cell * 0.2)}px "Geist Variable", system-ui, sans-serif`;
+      lc.textAlign = "center";
+      lc.textBaseline = "middle";
+      for (let i = 0; i < BOARD_SIZE; i += 1) {
+        lc.fillText(
+          "abcdefgh"[i] ?? "",
+          x0 + (i + 0.5) * cell,
+          y0 + span + cell * 0.34
+        );
+        lc.fillText(
+          String(BOARD_SIZE - i),
+          x0 - cell * 0.34,
+          y0 + (i + 0.5) * cell
+        );
+      }
+    }
+
     function setCaption(count: number, square: Square) {
-      captionEl.textContent = `knight's tour · warnsdorff · ${count}/${SQUARE_COUNT} · ${moveNotation(square)}`;
+      moveEl.textContent = `Knight’s tour, move ${count} of ${SQUARE_COUNT}`;
+      noteEl.textContent = moveNotation(square);
     }
 
     function beginTour(startSquare: Square, now: number) {
@@ -232,31 +332,6 @@
       return Math.max(0, 1 - (now - at) / DECAY_MS);
     }
 
-    function drawBoard() {
-      const { cell, x0, y0 } = layout;
-      ctx.globalAlpha = 0.6;
-      ctx.fillStyle = colors.dark;
-      for (let row = 0; row < BOARD_SIZE; row += 1) {
-        for (let col = 0; col < BOARD_SIZE; col += 1) {
-          if ((row + col) % 2 === 0) continue;
-          ctx.fillRect(x0 + col * cell, y0 + row * cell, cell, cell);
-        }
-      }
-
-      ctx.globalAlpha = 0.6;
-      ctx.strokeStyle = colors.line;
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      for (let i = 0; i <= BOARD_SIZE; i += 1) {
-        const offset = Math.round(i * cell) + 0.5;
-        ctx.moveTo(x0 + offset, y0);
-        ctx.lineTo(x0 + offset, y0 + BOARD_SIZE * cell);
-        ctx.moveTo(x0, y0 + offset);
-        ctx.lineTo(x0 + BOARD_SIZE * cell, y0 + offset);
-      }
-      ctx.stroke();
-    }
-
     function drawVisited(now: number) {
       ctx.fillStyle = colors.glow;
       for (let square = 0; square < SQUARE_COUNT; square += 1) {
@@ -332,34 +407,35 @@
       ctx.globalAlpha = alpha;
       ctx.translate(x - size / 2, y - lift - size / 2);
       ctx.scale(size / 100, size / 100);
-      ctx.fillStyle = colors.light;
+      ctx.fillStyle = colors.ink;
       ctx.fill(KNIGHT_PATH);
-      ctx.fillStyle = colors.bg;
+      ctx.fillStyle = colors.eye;
       ctx.beginPath();
       ctx.arc(47, 32, 2.4, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
     }
 
-    function draw(now: number) {
+    function paintBoard() {
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvasEl.width, canvasEl.height);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, width, height);
-      drawBoard();
+    }
+
+    function draw(now: number) {
+      paintBoard();
       drawVisited(now);
       drawTrail(now);
       drawKnight(now);
       ctx.globalAlpha = 1;
     }
 
-    // One faint frame: the board with a completed tour and no knight
+    // One calm frame: the finished tour as faint squares, the knight on its last
     function drawStatic() {
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, width, height);
-      drawBoard();
-
+      paintBoard();
       const path = planTour(STATIC_START);
       ctx.fillStyle = colors.glow;
-      ctx.globalAlpha = 0.04;
+      ctx.globalAlpha = 0.14;
       for (const square of path) {
         const { x, y } = center(square);
         ctx.fillRect(
@@ -369,20 +445,22 @@
           layout.cell
         );
       }
-
-      ctx.strokeStyle = colors.glow;
-      ctx.lineWidth = 1.5;
-      ctx.lineCap = "round";
-      for (let i = 1; i < path.length; i += 1) {
-        drawLine(path[i - 1] as Square, path[i] as Square, 0.14);
-      }
       ctx.globalAlpha = 1;
-      captionEl.textContent = "";
+      position = path[path.length - 1] ?? STATIC_START;
+      hop = null;
+      bornAt = -Infinity;
+      finishedAt = null;
+      drawKnight(performance.now());
+      setCaption(path.length, position);
     }
 
     function frame(now: number) {
       if (!running) return;
       // Skip the gap left by a hidden tab so hops do not stack up
+      if (now - lastFrameAt < FRAME_MS) {
+        frameId = requestAnimationFrame(frame);
+        return;
+      }
       if (lastFrameAt && now - lastFrameAt > 1000) {
         if (hop) land(hop, now);
         nextHopAt = now + 300;
@@ -416,17 +494,9 @@
       return squareFromScreenCell(col, row);
     }
 
-    // Pointer over the hero copy never steers the knight
-    function overCopy(event: PointerEvent): boolean {
-      return (
-        event.target instanceof Element &&
-        event.target.closest("[data-hero-copy]") !== null
-      );
-    }
-
     hostEl.addEventListener("pointermove", (event) => {
       if (event.pointerType !== "mouse" || reducedMotion.matches) return;
-      const square = overCopy(event) ? null : squareAt(event);
+      const square = squareAt(event);
       if (square === hoverSquare) return;
       hoverSquare = square;
       clearTimeout(hoverTimer);
@@ -444,7 +514,6 @@
 
     hostEl.addEventListener("pointerdown", (event) => {
       if (event.pointerType === "mouse" || reducedMotion.matches) return;
-      if (overCopy(event)) return;
       const square = squareAt(event);
       if (square !== null) redirect(square, performance.now());
     });

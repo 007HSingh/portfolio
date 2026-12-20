@@ -1,0 +1,107 @@
+---
+import { skills } from "../../lib/site";
+
+const KNIGHT =
+  "M20 90 L24 80 C25 64 36 54 44 44 C40 43 36 44 33 47 L26 52 C23 54 20 53 18 51 C16 49 17 46 19 44 L28 30 C31 25 33 21 33 17 L39 22 C42 19 46 17 50 17 L52 8 L60 16 C74 22 82 38 82 58 C82 70 80 80 80 90 Z";
+---
+
+<!-- Decorative repeat of the Stack list, hidden from assistive tech -->
+<div class="ticker" aria-hidden="true">
+  <div class="skew" data-ticker>
+    <div class="slide">
+      {[0, 1].map(() => (
+        <ul class="set">
+          {skills.map((skill) => (
+            <li>
+              {skill}
+              <svg viewBox="0 0 100 100" class="mark">
+                <path d={KNIGHT} />
+              </svg>
+            </li>
+          ))}
+        </ul>
+      ))}
+    </div>
+  </div>
+</div>
+
+<style>
+  .ticker {
+    overflow: clip;
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+
+  .skew {
+    transform-origin: center;
+    will-change: transform;
+  }
+
+  /* Finished state: wraps in place for no-JS and reduced-motion visitors */
+  .slide {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .set {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    align-items: center;
+    width: 100%;
+    margin: 0;
+    padding: var(--space-md) 0;
+    row-gap: var(--space-xs);
+    list-style: none;
+  }
+
+  .set:last-child {
+    display: none;
+  }
+
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xl);
+    padding-right: var(--space-xl);
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 3vw, 2.25rem);
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .mark {
+    width: 1.4rem;
+    height: 1.4rem;
+    fill: var(--color-accent);
+  }
+
+  /* The strip moves only when the script class is present and motion is allowed */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.js) .slide {
+      width: max-content;
+      flex-wrap: nowrap;
+      animation: slide 60s linear infinite;
+    }
+
+    :global(html.js) .set {
+      flex-wrap: nowrap;
+      width: auto;
+      row-gap: 0;
+    }
+
+    :global(html.js) .set:last-child {
+      display: flex;
+    }
+
+    :global(html.js) .ticker:hover .slide {
+      animation-play-state: paused;
+    }
+  }
+
+  @keyframes slide {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+</style>

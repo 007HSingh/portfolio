@@ -17,6 +17,7 @@ result-*
 
 # tests & tooling
 coverage/
+.unslop-anything/
 playwright-report/
 test-results/
 *.tsbuildinfo
@@ -27,3 +28,4 @@ test-results/
 .vscode/*
 !.vscode/extensions.json
 *.log
+.hallmark/shots/

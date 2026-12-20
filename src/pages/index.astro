@@ -1,54 +1,16 @@
 ---
-import KnightsTour from "../components/islands/KnightsTour.astro";
+import Contact from "../components/home/Contact.astro";
+import Hero from "../components/home/Hero.astro";
+import Stack from "../components/home/Stack.astro";
+import Ticker from "../components/home/Ticker.astro";
+import Tour from "../components/home/Tour.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { site, skills } from "../lib/site";
 ---
 
 <BaseLayout>
-  <section class="relative isolate overflow-hidden">
-    <KnightsTour />
-    <div class="mx-auto max-w-6xl px-5 pb-20 pt-20 sm:pt-28">
-      <div class="max-w-2xl" data-hero-copy>
-        <p class="font-mono text-sm text-fg-subtle">
-          {site.alias.toLowerCase()}@harsh:~$ whoami
-          <span class="caret" aria-hidden="true"></span>
-        </p>
-        <h1 class="mt-6 text-[clamp(2.25rem,5vw,3.75rem)] font-semibold leading-tight tracking-tight">
-          {site.name}
-        </h1>
-        <p class="mt-4 text-lg text-fg-muted">
-          {site.tagline}. Kotlin and Spring Boot today, distributed systems
-          next.
-        </p>
-      </div>
-    </div>
-  </section>
-
-  <section class="mx-auto max-w-6xl px-5">
-    <h2 class="font-mono text-xs uppercase tracking-[0.08em] text-fg-subtle">
-      ~/skills
-    </h2>
-    <div class="mt-6 grid gap-6 sm:grid-cols-2">
-      <div class="rounded-xl border border-border bg-surface p-6">
-        <h3 class="font-mono text-sm text-accent">working with</h3>
-        <ul class="mt-4 flex flex-wrap gap-2">
-          {skills.workingWith.map((name) => (
-            <li class="rounded-lg border border-border bg-surface-raised px-3 py-1 font-mono text-sm">
-              {name}
-            </li>
-          ))}
-        </ul>
-      </div>
-      <div class="rounded-xl border border-border bg-surface p-6">
-        <h3 class="font-mono text-sm text-accent-2">exploring</h3>
-        <ul class="mt-4 flex flex-wrap gap-2">
-          {skills.exploring.map((name) => (
-            <li class="rounded-lg border border-border px-3 py-1 font-mono text-sm text-fg-muted">
-              {name}
-            </li>
-          ))}
-        </ul>
-      </div>
-    </div>
-  </section>
+  <Hero />
+  <Ticker />
+  <Tour />
+  <Stack />
+  <Contact />
 </BaseLayout>

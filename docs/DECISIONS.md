@@ -1,7 +1,7 @@
 # DECISIONS.md — Ratified Decisions & Open Questions
 
 > Agents: if a task depends on an open question, ask the developer. Each question has a recommended default so work can continue if the developer says "your call".
-> **Last Updated:** 2026-12-19 (Session 6)
+> **Last Updated:** 2026-12-19 (Session 7)
 
 ## Ratified Decisions
 
@@ -28,6 +28,11 @@
 | ADR-020 | TypeScript held at 6.x, not 7.x. `pnpm peers check` showed `@astrojs/check` (Volar) and `typescript-eslint` require TypeScript below 7 | 2026-12-19 | Keeps `pnpm check` and `pnpm lint` working. Revisit when both tools support 7 |
 | ADR-021 | `packageManager` pinned to `pnpm@12.30.1`; Astro scaffold uses the `strict` tsconfig, Vitest for unit tests, Prettier ignoring `*.md` and `src/content/` | 2026-12-19 | Reproducible installs and CI; docs and posts are not auto-formatted |
 | ADR-022 | Knight's Tour tie-break is farthest from the board center, then lowest index; a hover or tap restarts the tour from the chosen square | 2026-12-19 | Lowest-index tie-break strands the knight from 3 start squares, this one completes from all 64 (unit-tested). A fresh tour from the target always finishes, which resuming mid-tour cannot guarantee |
+| ADR-023 | Redesign to the Studio theme: light proof-sheet look (cool paper, blue-black ink, cadmium-orange signal) with Hedvig Letters Serif for display and Geist for text. Adds `@fontsource/hedvig-letters-serif` (self-hosted display face, no runtime JS). Supersedes the visual system in `DESIGN.md` | 2026-12-19 | Developer chose direction B from the Hallmark deal and the reviewer's findings: the dark look read as the generated default below the hero. The chess motif, terminal voice and Knight's Tour stay |
+| ADR-024 | Add `gsap` (with ScrollTrigger and SplitText) and `lenis`, loaded lazily after first paint, for scroll choreography and smooth scrolling. Removes the animation-library ban in AGENTS section 3. Vanta.js and Three.js are declined | 2026-12-19 | Developer asked for an animated, memorable site. Vanta needs Three.js (about 150 KB gzipped) and its 3D backgrounds fight the printed look, so a 1 KB canvas dot field gives the cursor-reactive feel instead |
+| ADR-025 | JS budget on `/` raised from 50 KB to 90 KB gzipped (AGENTS L2). The first-screen intro is CSS only, animation libraries load after idle, and Lighthouse mobile stays at 95 or above | 2026-12-19 | GSAP, ScrollTrigger, SplitText and Lenis alone are about 50 KB. Content stays visible without JavaScript and with reduced motion |
+| ADR-026 | Skills are shown as one list, not two tiers. Supersedes ADR-016 and AGENTS L11 | 2026-12-19 | Developer's decision. Every entry is still attested by the developer; moving or removing one needs their say-so |
+| ADR-027 | Home positioning is "Full stack Android developer". Supersedes ADR-012 | 2026-12-19 | Developer's wording: short and concise, and it matches the Suraksha Mitra Android role in ADR-018 |
 | ADR-012 | Home positioning leads with backend / distributed systems (working with Kotlin and Spring Boot; exploring Redis, Kafka and others) | 2026-12-19 | Developer's choice (OQ-10) |
 
 ## Open Questions (need developer)
