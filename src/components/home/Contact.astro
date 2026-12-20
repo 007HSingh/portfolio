@@ -1,0 +1,62 @@
+---
+import { site } from "../../lib/site";
+---
+
+<section class="contact night" id="contact">
+  <div class="container-wide">
+    <h2 data-split>Say hello.</h2>
+    <a class="mail" href={`mailto:${site.email}`} data-reveal>
+      {site.email}
+    </a>
+    <div class="actions" data-reveal>
+      <a class="btn btn-primary" href={`mailto:${site.email}`} data-magnetic>
+        Email me
+      </a>
+      <a class="btn btn-night" href={site.links.github} data-magnetic>
+        GitHub
+      </a>
+      <a class="btn btn-night" href={site.links.linkedin} data-magnetic>
+        LinkedIn
+      </a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .contact {
+    padding-block: var(--section-gap) var(--section-gap-s);
+    overflow: clip;
+  }
+
+  h2 {
+    max-width: none;
+    text-wrap: balance;
+    font-size: clamp(4.5rem, 19vw, 17rem);
+    line-height: 0.95;
+  }
+
+  .mail {
+    display: inline-block;
+    margin-top: var(--space-xl);
+    font-family: var(--font-display);
+    font-size: clamp(1.25rem, 3.4vw, 2.75rem);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    background: linear-gradient(var(--color-accent), var(--color-accent)) 0
+      100% / 100% 2px no-repeat;
+    padding-bottom: 0.1em;
+    transition: background-size var(--dur-long) var(--ease-out);
+  }
+
+  .mail:hover {
+    background-size: 100% 100%;
+    color: var(--color-accent-ink);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+    margin-top: var(--space-xl);
+  }
+</style>

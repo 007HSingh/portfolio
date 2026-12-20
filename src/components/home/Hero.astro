@@ -1,0 +1,168 @@
+---
+import { site } from "../../lib/site";
+import KnightsTour from "../islands/KnightsTour.astro";
+---
+
+<section class="hero" id="top">
+  <div class="container-wide grid">
+    <div class="copy">
+      <div class="nameplate">
+        <span class="guide guide-cap" aria-hidden="true"></span>
+        <h1>
+          <span class="line">
+            <span>Harsh</span>
+          </span>
+          <br />
+          <span class="line">
+            <span>Singh</span>
+          </span>
+        </h1>
+        <span class="guide guide-base" aria-hidden="true"></span>
+      </div>
+      <p class="lead tagline">{site.tagline}.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href={`mailto:${site.email}`} data-magnetic>
+          Email me
+        </a>
+        <a class="btn" href={site.links.github} data-magnetic>
+          GitHub
+        </a>
+      </div>
+    </div>
+
+    <figure class="plate">
+      <i class="crop crop-a"></i>
+      <i class="crop crop-b"></i>
+      <i class="crop crop-c"></i>
+      <i class="crop crop-d"></i>
+      <KnightsTour />
+      <figcaption class="plate-caption">
+        <span data-tour-move>Knight’s tour, move 1 of 64</span>
+        <b data-tour-notation></b>
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<style>
+  .hero {
+    padding-block: calc(4rem + var(--space-2xl)) var(--space-3xl);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 30rem);
+    justify-content: center;
+    align-items: center;
+    gap: var(--space-3xl);
+  }
+
+  .nameplate {
+    position: relative;
+    padding-block: var(--space-xl) var(--space-xs);
+  }
+
+  h1 {
+    max-width: none;
+    font-size: clamp(4.25rem, 12vw, 11rem);
+    line-height: 0.98;
+  }
+
+  .line {
+    display: inline-block;
+    vertical-align: top;
+    overflow: clip;
+    padding-bottom: 0.12em;
+    margin-bottom: -0.12em;
+  }
+
+  .line > span {
+    display: block;
+    animation: rise 0.75s var(--ease-out) backwards;
+  }
+
+  .line:nth-child(2) > span {
+    animation-delay: 0.08s;
+  }
+
+  .guide {
+    position: absolute;
+    inset-inline: calc(var(--space-sm) * -1);
+    height: 1px;
+    background: var(--color-accent);
+    transform-origin: left;
+    animation: draw 0.9s var(--ease-out) 0.1s backwards;
+  }
+
+  .guide-cap {
+    top: calc(var(--space-xl) + 0.1em);
+  }
+
+  .guide-base {
+    bottom: calc(var(--space-xs) + 0.08em);
+  }
+
+  .tagline {
+    margin-top: var(--space-xl);
+    max-width: 24ch;
+    font-size: var(--text-xl);
+    animation: fade 0.6s var(--ease-out) 0.3s backwards;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+    margin-top: var(--space-lg);
+    animation: fade 0.6s var(--ease-out) 0.4s backwards;
+  }
+
+  .plate {
+    animation: fade 0.8s linear 0.2s backwards;
+  }
+
+  .crop {
+    animation: fade 0.6s linear 0.6s backwards;
+  }
+
+  @keyframes rise {
+    from {
+      transform: translateY(105%);
+    }
+  }
+
+  @keyframes draw {
+    from {
+      transform: scaleX(0);
+    }
+  }
+
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .line > span,
+    .guide,
+    .tagline,
+    .actions,
+    .plate,
+    .crop {
+      animation: none;
+    }
+  }
+
+  @media (max-width: 60rem) {
+    .hero {
+      padding-block: calc(4rem + var(--space-xl)) var(--space-2xl);
+    }
+
+    .grid {
+      grid-template-columns: minmax(0, 1fr);
+      justify-content: stretch;
+      gap: var(--space-2xl);
+    }
+  }
+</style>

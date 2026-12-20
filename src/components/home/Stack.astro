@@ -1,0 +1,77 @@
+---
+import { skills } from "../../lib/site";
+---
+
+<section class="stack" id="stack">
+  <div class="container-wide">
+    <h2 data-split>The stack</h2>
+    <ul data-stack>
+      {skills.map((skill) => (
+        <li>{skill}</li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .stack {
+    padding-block: var(--section-gap) var(--section-gap-s);
+  }
+
+  h2 {
+    margin-bottom: var(--space-2xl);
+    font-size: var(--text-display-s);
+  }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-bottom: var(--rule-hair) solid var(--color-rule);
+  }
+
+  li {
+    --shift: clamp(2.25rem, 5vw, 4.5rem);
+    position: relative;
+    padding-block: 0.12em;
+    border-top: var(--rule-hair) solid var(--color-rule);
+    font-family: var(--font-display);
+    font-size: clamp(2.5rem, 7.5vw, 6.5rem);
+    line-height: 1.1;
+    letter-spacing: var(--tracking-display);
+    transition:
+      color var(--dur-long) var(--ease-out),
+      transform var(--dur-long) var(--ease-out);
+  }
+
+  li::before {
+    content: "";
+    position: absolute;
+    left: calc(var(--shift) * -1);
+    top: 50%;
+    width: calc(var(--shift) * 0.6);
+    height: 2px;
+    background: var(--color-accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--dur-long) var(--ease-out);
+  }
+
+  /* The rows dim only when the script can light them up again */
+  ul:global(.is-live) li {
+    color: var(--color-muted);
+  }
+
+  ul:global(.is-live) li:global(.is-active) {
+    color: var(--color-ink);
+    transform: translateX(var(--shift));
+  }
+
+  li:global(.is-active)::before {
+    transform: scaleX(1);
+  }
+
+  li:hover {
+    color: var(--color-accent-text);
+  }
+</style>
