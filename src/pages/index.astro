@@ -1,22 +1,26 @@
 ---
+import KnightsTour from "../components/islands/KnightsTour.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { site, skills } from "../lib/site";
 ---
 
 <BaseLayout>
   <section class="relative isolate overflow-hidden">
-    <div class="hero-board absolute inset-0 -z-10" aria-hidden="true"></div>
+    <KnightsTour />
     <div class="mx-auto max-w-6xl px-5 pb-20 pt-20 sm:pt-28">
-      <p class="font-mono text-sm text-fg-subtle">
-        {site.alias.toLowerCase()}@harsh:~$ whoami
-        <span class="caret" aria-hidden="true"></span>
-      </p>
-      <h1 class="mt-6 text-[clamp(2.25rem,5vw,3.75rem)] font-semibold leading-tight tracking-tight">
-        {site.name}
-      </h1>
-      <p class="mt-4 max-w-2xl text-lg text-fg-muted">
-        {site.tagline}. Kotlin and Spring Boot today, distributed systems next.
-      </p>
+      <div class="max-w-2xl" data-hero-copy>
+        <p class="font-mono text-sm text-fg-subtle">
+          {site.alias.toLowerCase()}@harsh:~$ whoami
+          <span class="caret" aria-hidden="true"></span>
+        </p>
+        <h1 class="mt-6 text-[clamp(2.25rem,5vw,3.75rem)] font-semibold leading-tight tracking-tight">
+          {site.name}
+        </h1>
+        <p class="mt-4 text-lg text-fg-muted">
+          {site.tagline}. Kotlin and Spring Boot today, distributed systems
+          next.
+        </p>
+      </div>
     </div>
   </section>
 
