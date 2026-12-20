@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { navItems, site, skills } from "./site";
 
@@ -12,9 +13,14 @@ describe("site config", () => {
     expect(site.email).toMatch(/^[^\s@]+@[^\s@]+\.[^\s@]+$/);
   });
 
-  it("keeps skill tiers free of duplicates and overlap", () => {
-    const all = [...skills.workingWith, ...skills.exploring];
-    expect(new Set(all).size).toBe(all.length);
+  it("keeps the skills list free of duplicates", () => {
+    expect(new Set(skills).size).toBe(skills.length);
+  });
+
+  it("keeps the theme color in sync with the paper token", () => {
+    const css = readFileSync("src/styles/tokens.css", "utf8");
+    expect(css).toContain("--color-paper: oklch(97.2% 0.006 215)");
+    expect(site.themeColor).toBe("#f1f7f8");
   });
 
   it("only links nav items to absolute site paths", () => {

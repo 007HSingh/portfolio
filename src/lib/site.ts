@@ -3,39 +3,35 @@
 export const site = {
   name: "Harsh Singh",
   alias: "Chessman",
-  tagline: "Backend developer in training",
+  tagline: "Full stack Android developer",
   description:
-    "Portfolio and blog of Harsh Singh: Kotlin, Spring Boot and a growing focus on distributed backend systems.",
+    "Portfolio and blog of Harsh Singh, a full stack Android developer working with Kotlin, Jetpack Compose and Spring Boot.",
   email: "singhharsh25032008@gmail.com",
   links: {
     github: "https://github.com/007HSingh",
     linkedin: "https://www.linkedin.com/in/harsh-singh-iiitkalyani",
   },
-  // Must match the --ink-950 token; meta tags cannot read CSS variables
-  themeColor: "#0e0f14",
+  // Must match the --color-paper token; meta tags cannot read CSS variables
+  themeColor: "#f1f7f8",
 } as const;
 
-// Two honest tiers: only things used in real projects go under workingWith
-export const skills = {
-  workingWith: [
-    "Kotlin",
-    "Jetpack Compose",
-    "Java",
-    "Spring Boot",
-    "Docker",
-    "Nix",
-  ],
-  exploring: [
-    "Redis",
-    "Kafka",
-    "PostgreSQL",
-    "gRPC",
-    "Kubernetes",
-    "OpenTelemetry",
-    "Prometheus",
-    "Grafana",
-  ],
-} as const;
+// One list; each entry is attested by the developer (ADR-026)
+export const skills = [
+  "Kotlin",
+  "Jetpack Compose",
+  "Java",
+  "Spring Boot",
+  "Docker",
+  "Nix",
+  "Redis",
+  "Kafka",
+  "PostgreSQL",
+  "gRPC",
+  "Kubernetes",
+  "OpenTelemetry",
+  "Prometheus",
+  "Grafana",
+] as const;
 
 // Routes appear here only once the page exists
 export const navItems: readonly { label: string; href: string }[] = [];

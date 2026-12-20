@@ -4,36 +4,67 @@ import { site } from "../lib/site";
 const year = new Date().getFullYear();
 ---
 
-<footer class="mt-24 border-t border-border">
-  <div class="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-8 font-mono text-sm text-fg-subtle sm:flex-row sm:items-center sm:justify-between">
-    <ul class="flex flex-wrap gap-x-5 gap-y-2">
+<footer class="site-footer night">
+  <div class="container-wide row">
+    <p>
+      &copy; {year} {site.name}
+    </p>
+    <ul>
       <li>
-        <a
-          class="inline-flex min-h-11 min-w-11 items-center text-fg-muted hover:text-accent"
-          href={site.links.github}
-        >
-          github
-        </a>
+        <a href={site.links.github}>GitHub</a>
       </li>
       <li>
-        <a
-          class="inline-flex min-h-11 min-w-11 items-center text-fg-muted hover:text-accent"
-          href={site.links.linkedin}
-        >
-          linkedin
-        </a>
+        <a href={site.links.linkedin}>LinkedIn</a>
       </li>
       <li>
-        <a
-          class="inline-flex min-h-11 min-w-11 items-center text-fg-muted hover:text-accent"
-          href={`mailto:${site.email}`}
-        >
-          email
-        </a>
+        <a href={`mailto:${site.email}`}>Email</a>
       </li>
     </ul>
-    <p>
-      &copy; {year} {site.name} &middot; exit 0
-    </p>
+    <p class="exit">exit 0</p>
   </div>
 </footer>
+
+<style>
+  .site-footer {
+    border-top: var(--rule-hair) solid
+      color-mix(in oklab, var(--color-paper) 18%, transparent);
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-md) var(--space-xl);
+    padding-block: var(--space-xl);
+    color: var(--color-night-muted);
+    font-size: var(--text-sm);
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-lg);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  a {
+    display: inline-flex;
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+    align-items: center;
+    color: var(--color-paper);
+    text-decoration: none;
+  }
+
+  a:hover,
+  a:focus-visible {
+    color: var(--color-accent);
+  }
+
+  .exit {
+    font-variant-numeric: tabular-nums;
+  }
+</style>
