@@ -27,3 +27,4 @@ test-results/
 .vscode/*
 !.vscode/extensions.json
 *.log
+.hallmark/shots/

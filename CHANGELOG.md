@@ -4,6 +4,9 @@ Notable changes, newest first, grouped by ISO date. Tag visitor-visible changes 
 
 ## 2026-12-19
 
+### Studio redesign [user]
+The site now looks like a printed proof sheet: cool paper, blue-black ink, orange guides and crop marks, and a serif display face. The home page gained a skills ticker, a pinned scroll-driven Knight's Tour, a full-size skills index and a dark contact section. Smooth scrolling and scroll animations load after your first scroll or click. Skills are one list, and the tagline is "Full stack Android developer".
+
 ### Knight's Tour hero [user]
 The home hero now has a faint chessboard where a knight tours all 64 squares by Warnsdorff's rule, with a move caption. Hovering or tapping the board sends the knight there by the shortest path. Reduced-motion visitors get one still frame; no-JS visitors keep the static checker pattern.
 
