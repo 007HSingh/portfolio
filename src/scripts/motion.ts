@@ -1,4 +1,4 @@
-// Smooth scrolling and scroll choreography; skipped entirely for reduced motion
+// Smooth scrolling and scroll choreography; boot.ts starts and stops it
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
@@ -6,22 +6,75 @@ import Lenis from "lenis";
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
-const finePointer = matchMedia("(pointer: fine)").matches;
+type Restore = () => void;
 
-const lenis = new Lenis({ lerp: 0.1 });
-lenis.on("scroll", ScrollTrigger.update);
-gsap.ticker.add((time) => lenis.raf(time * 1000));
-gsap.ticker.lagSmoothing(0);
+let stopCurrent: Restore | undefined;
 
-document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((link) => {
-  link.addEventListener("click", (event) => {
-    const id = link.getAttribute("href");
-    const target = id && id.length > 1 ? document.querySelector(id) : null;
-    if (!target) return;
-    event.preventDefault();
-    lenis.scrollTo(target as HTMLElement, { offset: -64 });
+// Safe to call twice; a second call while running does nothing
+export function startMotion() {
+  if (stopCurrent) return;
+
+  const finePointer = matchMedia("(pointer: fine)").matches;
+  const lifetime = new AbortController();
+  const restores: Restore[] = [];
+
+  const lenis = new Lenis({ lerp: 0.1 });
+  const tick = (time: number) => lenis.raf(time * 1000);
+  lenis.on("scroll", ScrollTrigger.update);
+  gsap.ticker.add(tick);
+  gsap.ticker.lagSmoothing(0);
+
+  anchorLinks(lenis, lifetime.signal);
+
+  // Every tween, trigger and split made inside is reverted by one call
+  const context = gsap.context(() => {});
+  void document.fonts.ready.then(() => {
+    if (lifetime.signal.aborted) return;
+    context.add(() => {
+      heroDrift();
+      reveals();
+      ticker(lenis, restores);
+      tourScrub(restores);
+      stackFocus(restores);
+      magnets(finePointer, lifetime.signal);
+    });
+    ScrollTrigger.refresh();
   });
-});
+
+  stopCurrent = () => {
+    stopCurrent = undefined;
+    lifetime.abort();
+    context.revert();
+    restores.forEach((restore) => restore());
+    gsap.ticker.remove(tick);
+    gsap.ticker.lagSmoothing(500, 33);
+    lenis.destroy();
+  };
+}
+
+export function stopMotion() {
+  stopCurrent?.();
+}
+
+function anchorLinks(lenis: Lenis, signal: AbortSignal) {
+  // The skip link keeps native navigation so focus moves with the scroll
+  const links = document.querySelectorAll<HTMLAnchorElement>(
+    'a[href^="#"]:not(.skip-link)'
+  );
+  links.forEach((link) => {
+    link.addEventListener(
+      "click",
+      (event) => {
+        const id = link.getAttribute("href");
+        const target = id && id.length > 1 ? document.querySelector(id) : null;
+        if (!target) return;
+        event.preventDefault();
+        lenis.scrollTo(target as HTMLElement, { offset: -64 });
+      },
+      { signal }
+    );
+  });
+}
 
 function heroDrift() {
   const hero = document.querySelector(".hero");
@@ -33,17 +86,17 @@ function heroDrift() {
     scrub: true,
   };
   // Drift wrappers, never the nodes the CSS intro animates
-  gsap.to(".hero .line:nth-child(1)", {
+  gsap.to('.hero [data-drift="left"]', {
     xPercent: -10,
     ease: "none",
     scrollTrigger: scrub,
   });
-  gsap.to(".hero .line:nth-child(2)", {
+  gsap.to('.hero [data-drift="right"]', {
     xPercent: 10,
     ease: "none",
     scrollTrigger: scrub,
   });
-  gsap.to(".hero .plate-wrap", {
+  gsap.to('.hero [data-drift="board"]', {
     yPercent: -10,
     ease: "none",
     scrollTrigger: scrub,
@@ -80,7 +133,7 @@ function reveals() {
   });
 }
 
-function ticker() {
+function ticker(lenis: Lenis, restores: Restore[]) {
   const track = document.querySelector<HTMLElement>("[data-ticker]");
   if (!track) return;
   const skew = gsap.quickTo(track, "skewX", {
@@ -93,9 +146,10 @@ function ticker() {
     clearTimeout(settle);
     settle = window.setTimeout(() => skew(0), 120);
   });
+  restores.push(() => clearTimeout(settle));
 }
 
-function tourScrub() {
+function tourScrub(restores: Restore[]) {
   const section = document.querySelector<HTMLElement>("[data-tour]");
   if (!section) return;
   const segs = gsap.utils.toArray<SVGLineElement>(".seg", section);
@@ -111,6 +165,17 @@ function tourScrub() {
   const total = segs.length + 1;
   const liftBy = 21;
   const num = (el: Element, attr: string) => Number(el.getAttribute(attr));
+
+  // Finished state from the markup, put back when the scrub stops
+  const finalTransform = knight.getAttribute("transform");
+  const finalCount = count.textContent;
+  const finalNote = note.textContent;
+  restores.push(() => {
+    if (finalTransform === null) knight.removeAttribute("transform");
+    else knight.setAttribute("transform", finalTransform);
+    count.textContent = finalCount;
+    note.textContent = finalNote;
+  });
 
   gsap.set(knight, { x: num(first, "x1"), y: num(first, "y1") });
   gsap.set(segs, { strokeDashoffset: 1 });
@@ -155,10 +220,16 @@ function tourScrub() {
   timeline.to({}, { duration: 0.6 });
 }
 
-function stackFocus() {
+function stackFocus(restores: Restore[]) {
   const list = document.querySelector<HTMLElement>("[data-stack]");
   if (!list) return;
   list.classList.add("is-live");
+  restores.push(() => {
+    list.classList.remove("is-live");
+    list
+      .querySelectorAll(".is-active")
+      .forEach((row) => row.classList.remove("is-active"));
+  });
   list.querySelectorAll("li").forEach((row) => {
     ScrollTrigger.create({
       trigger: row,
@@ -169,29 +240,27 @@ function stackFocus() {
   });
 }
 
-function magnets() {
+function magnets(finePointer: boolean, signal: AbortSignal) {
   if (!finePointer) return;
   document.querySelectorAll<HTMLElement>("[data-magnetic]").forEach((el) => {
     const moveX = gsap.quickTo(el, "x", { duration: 0.5, ease: "power3.out" });
     const moveY = gsap.quickTo(el, "y", { duration: 0.5, ease: "power3.out" });
-    el.addEventListener("pointermove", (event) => {
-      const box = el.getBoundingClientRect();
-      moveX((event.clientX - (box.left + box.width / 2)) * 0.3);
-      moveY((event.clientY - (box.top + box.height / 2)) * 0.3);
-    });
-    el.addEventListener("pointerleave", () => {
-      moveX(0);
-      moveY(0);
-    });
+    el.addEventListener(
+      "pointermove",
+      (event) => {
+        const box = el.getBoundingClientRect();
+        moveX((event.clientX - (box.left + box.width / 2)) * 0.3);
+        moveY((event.clientY - (box.top + box.height / 2)) * 0.3);
+      },
+      { signal }
+    );
+    el.addEventListener(
+      "pointerleave",
+      () => {
+        moveX(0);
+        moveY(0);
+      },
+      { signal }
+    );
   });
 }
-
-void document.fonts.ready.then(() => {
-  heroDrift();
-  reveals();
-  ticker();
-  tourScrub();
-  stackFocus();
-  magnets();
-  ScrollTrigger.refresh();
-});

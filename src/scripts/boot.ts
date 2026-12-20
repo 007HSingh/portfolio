@@ -1,7 +1,7 @@
 // Small enhancements for every page; the animation chunk loads once idle
 
 const root = document.documentElement;
-const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const finePointer = matchMedia("(pointer: fine)").matches;
 
 root.classList.add("js");
@@ -29,12 +29,23 @@ function onScroll() {
 addEventListener("scroll", onScroll, { passive: true });
 onScroll();
 
-if (finePointer && !reduced) {
-  startCursor();
-  startDotField();
+let stopPointerEffects: (() => void) | undefined;
+
+// Cursor and dot field run only on fine pointers without reduced motion
+function syncPointerEffects() {
+  const wanted = finePointer && !reducedMotion.matches;
+  if (wanted && !stopPointerEffects) {
+    const stops = [startCursor(), startDotField()];
+    stopPointerEffects = () => stops.forEach((stop) => stop());
+  } else if (!wanted && stopPointerEffects) {
+    stopPointerEffects();
+    stopPointerEffects = undefined;
+  }
 }
 
 function startCursor() {
+  const controller = new AbortController();
+  const { signal } = controller;
   const cursor = document.createElement("div");
   cursor.className = "cursor";
   cursor.setAttribute("aria-hidden", "true");
@@ -71,23 +82,35 @@ function startCursor() {
       cursor.toggleAttribute("data-hot", Boolean(hot));
       if (!frame) frame = requestAnimationFrame(step);
     },
-    { passive: true }
+    { passive: true, signal }
   );
 
-  document.documentElement.addEventListener("pointerleave", () => {
-    cursor.removeAttribute("data-on");
-  });
+  document.documentElement.addEventListener(
+    "pointerleave",
+    () => {
+      cursor.removeAttribute("data-on");
+    },
+    { signal }
+  );
+
+  return () => {
+    controller.abort();
+    cancelAnimationFrame(frame);
+    cursor.remove();
+  };
 }
 
 // Orange dots swell near the pointer, over the fixed paper dots
 function startDotField() {
   const canvas = document.createElement("canvas");
+  const context = canvas.getContext("2d");
+  if (!context) return () => {};
+  const ctx: CanvasRenderingContext2D = context;
+  const controller = new AbortController();
+  const { signal } = controller;
   canvas.className = "dotfield";
   canvas.setAttribute("aria-hidden", "true");
   document.body.prepend(canvas);
-  const context = canvas.getContext("2d");
-  if (!context) return;
-  const ctx: CanvasRenderingContext2D = context;
 
   const SPACING = 22;
   const RADIUS = 150;
@@ -145,26 +168,79 @@ function startDotField() {
       power = 1;
       if (!frame) frame = requestAnimationFrame(draw);
     },
-    { passive: true }
+    { passive: true, signal }
   );
-  addEventListener("resize", resize);
+  addEventListener("resize", resize, { signal });
   resize();
+
+  return () => {
+    controller.abort();
+    cancelAnimationFrame(frame);
+    canvas.remove();
+  };
 }
 
 // Smooth scroll and scroll effects load on the first input, or after a pause
-if (!reduced) {
-  let started = false;
-  const events = ["pointerdown", "wheel", "touchstart", "keydown", "scroll"];
-  const go = () => {
-    if (started) return;
-    started = true;
-    events.forEach((name) => removeEventListener(name, go));
-    void import("./motion");
-  };
-  events.forEach((name) =>
-    addEventListener(name, go, { passive: true, once: true })
-  );
-  const later = () => setTimeout(go, 4000);
-  if (document.readyState === "complete") later();
-  else addEventListener("load", later, { once: true });
+const motionEvents = [
+  "pointerdown",
+  "wheel",
+  "touchstart",
+  "keydown",
+  "scroll",
+];
+let motionArmed = false;
+let motionRequested = false;
+let motionTimer = 0;
+let motion: { start: () => void; stop: () => void } | undefined;
+
+function scheduleMotion() {
+  motionTimer = window.setTimeout(launchMotion, 4000);
 }
+
+function armMotion() {
+  if (motionArmed) return;
+  motionArmed = true;
+  motionEvents.forEach((name) =>
+    addEventListener(name, launchMotion, { passive: true })
+  );
+  if (document.readyState === "complete") scheduleMotion();
+  else addEventListener("load", scheduleMotion, { once: true });
+}
+
+function disarmMotion() {
+  motionArmed = false;
+  motionEvents.forEach((name) => removeEventListener(name, launchMotion));
+  removeEventListener("load", scheduleMotion);
+  clearTimeout(motionTimer);
+}
+
+function launchMotion() {
+  disarmMotion();
+  motionRequested = true;
+  import("./motion").then(
+    ({ startMotion, stopMotion }) => {
+      motion = { start: startMotion, stop: stopMotion };
+      // The preference may have changed while the chunk loaded
+      if (!reducedMotion.matches) startMotion();
+    },
+    () => {
+      motionRequested = false;
+    }
+  );
+}
+
+// Covers a pending start, a running start and a change in either direction
+function applyMotionPreference() {
+  if (reducedMotion.matches) {
+    disarmMotion();
+    motion?.stop();
+  } else if (motion) {
+    motion.start();
+  } else if (!motionRequested) {
+    armMotion();
+  }
+  syncPointerEffects();
+}
+
+reducedMotion.addEventListener("change", applyMotionPreference);
+applyMotionPreference();

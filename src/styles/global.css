@@ -1,7 +1,3 @@
-/* Hallmark · shape: Ledge hero, pinned tour, index, night contact · genre: editorial · theme: Studio (deal 1/3, seed personal-portfolio-backend-developer-9ee3-fc947be6-2026-12-19-r0) · redesign: full
- * hero: Ledge · nav: edge-aligned wordmark and three links · footer: night band · imagery: the product, a live knight's tour · signature: the knight's tour that follows the scroll
- * axes: light/roman-serif/warm · posture: restrained · contrast: pass · fold: pass · v2.0.0 */
-/* Hallmark · pre-emit critique: P4 H4 E4 S4 R3 V3 · weakest: R, the page carries cursor, dot field, ticker and pinned tour; kept each tied to the proof-sheet idea and cut the planned letter-roll links */
 @import "tailwindcss";
 @import "./tokens.css";
 @import "./base.css" layer(base);
@@ -115,7 +111,7 @@
     box-shadow: var(--shadow-sheet);
   }
 
-  .plate > .crop {
+  .crop {
     position: absolute;
     width: 14px;
     height: 14px;

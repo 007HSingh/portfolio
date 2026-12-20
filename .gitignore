@@ -17,6 +17,7 @@ result-*
 
 # tests & tooling
 coverage/
+.unslop-anything/
 playwright-report/
 test-results/
 *.tsbuildinfo

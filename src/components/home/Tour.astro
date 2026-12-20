@@ -49,83 +49,90 @@ const notes = path.map((square) => `N${squareName(square)}`);
         </p>
       </div>
 
-      <figure class="plate">
-        <i class="crop crop-a"></i>
-        <i class="crop crop-b"></i>
-        <i class="crop crop-c"></i>
-        <i class="crop crop-d"></i>
-        <svg
-          viewBox={`0 0 ${SIZE} ${SIZE}`}
-          role="img"
-          aria-label="A knight's tour of all 64 squares, drawn as one connected path"
-        >
-          <g class="dark">
-            {darkSquares.map((square) => (
-              <rect
-                x={MARGIN + fileOf(square) * CELL}
-                y={MARGIN + (BOARD_SIZE - 1 - rankOf(square)) * CELL}
-                width={CELL}
-                height={CELL}
-              />
-            ))}
-          </g>
-          <g class="visits">
-            {path.map((square) => (
-              <rect
-                class="visit"
-                x={cx(square) - CELL / 2}
-                y={cy(square) - CELL / 2}
-                width={CELL}
-                height={CELL}
-              />
-            ))}
-          </g>
-          <rect
-            class="frame"
-            x={MARGIN}
-            y={MARGIN}
-            width={CELL * BOARD_SIZE}
-            height={CELL * BOARD_SIZE}
-          />
-          <g class="coords">
-            {Array.from({ length: BOARD_SIZE }, (_, i) => (
-              <>
-                <text
-                  x={MARGIN + (i + 0.5) * CELL}
-                  y={SIZE - 8}
-                  text-anchor="middle"
-                >
-                  {"abcdefgh"[i]}
-                </text>
-                <text
-                  x={11}
-                  y={MARGIN + (i + 0.5) * CELL + 4}
-                  text-anchor="middle"
-                >
-                  {BOARD_SIZE - i}
-                </text>
-              </>
-            ))}
-          </g>
-          <g class="trail">
-            {segments.map((seg) => (
-              <line class="seg" pathLength="1" stroke-dasharray="1" {...seg} />
-            ))}
-          </g>
-          <g data-knight transform={`translate(${cx(last)} ${cy(last)})`}>
-            <g data-lift>
-              <g transform="translate(-18.5 -18.5) scale(0.37)">
-                <path d={KNIGHT}></path>
-                <circle cx="47" cy="32" r="2.8" class="eye"></circle>
+      <div class="stage">
+        <figure class="plate">
+          <i class="crop crop-a"></i>
+          <i class="crop crop-b"></i>
+          <i class="crop crop-c"></i>
+          <i class="crop crop-d"></i>
+          <svg
+            viewBox={`0 0 ${SIZE} ${SIZE}`}
+            role="img"
+            aria-label="A knight's tour of all 64 squares, drawn as one connected path"
+          >
+            <g class="dark">
+              {darkSquares.map((square) => (
+                <rect
+                  x={MARGIN + fileOf(square) * CELL}
+                  y={MARGIN + (BOARD_SIZE - 1 - rankOf(square)) * CELL}
+                  width={CELL}
+                  height={CELL}
+                />
+              ))}
+            </g>
+            <g class="visits">
+              {path.map((square) => (
+                <rect
+                  class="visit"
+                  x={cx(square) - CELL / 2}
+                  y={cy(square) - CELL / 2}
+                  width={CELL}
+                  height={CELL}
+                />
+              ))}
+            </g>
+            <rect
+              class="frame"
+              x={MARGIN}
+              y={MARGIN}
+              width={CELL * BOARD_SIZE}
+              height={CELL * BOARD_SIZE}
+            />
+            <g class="coords">
+              {Array.from({ length: BOARD_SIZE }, (_, i) => (
+                <>
+                  <text
+                    x={MARGIN + (i + 0.5) * CELL}
+                    y={SIZE - 8}
+                    text-anchor="middle"
+                  >
+                    {"abcdefgh"[i]}
+                  </text>
+                  <text
+                    x={11}
+                    y={MARGIN + (i + 0.5) * CELL + 4}
+                    text-anchor="middle"
+                  >
+                    {BOARD_SIZE - i}
+                  </text>
+                </>
+              ))}
+            </g>
+            <g class="trail">
+              {segments.map((seg) => (
+                <line
+                  class="seg"
+                  pathLength="1"
+                  stroke-dasharray="1"
+                  {...seg}
+                />
+              ))}
+            </g>
+            <g data-knight transform={`translate(${cx(last)} ${cy(last)})`}>
+              <g data-lift>
+                <g transform="translate(-18.5 -18.5) scale(0.37)">
+                  <path d={KNIGHT}></path>
+                  <circle cx="47" cy="32" r="2.8" class="eye"></circle>
+                </g>
               </g>
             </g>
-          </g>
-        </svg>
-        <figcaption class="plate-caption">
-          <span>Knight’s tour, drawn move by move</span>
-          <b data-tour-note>{notes[notes.length - 1]}</b>
-        </figcaption>
-      </figure>
+          </svg>
+          <figcaption class="plate-caption">
+            <span>Knight’s tour, drawn move by move</span>
+            <b data-tour-note>{notes[notes.length - 1]}</b>
+          </figcaption>
+        </figure>
+      </div>
     </div>
   </div>
 </section>
@@ -220,14 +227,29 @@ const notes = path.map((square) => `N${squareName(square)}`);
   }
 
   @media (max-width: 60rem) {
+    .pin {
+      height: 100svh;
+    }
+
     .layout {
+      height: 100%;
       grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto minmax(0, 1fr);
       gap: var(--space-lg);
     }
 
+    /* Size container: the plate takes the row height left under the copy */
+    .stage {
+      display: grid;
+      min-height: 0;
+      align-self: stretch;
+      place-items: center;
+      container-type: size;
+    }
+
+    /* 3.4rem leaves room for a caption that wraps to two lines */
     .plate {
-      width: min(100%, 52svh);
-      margin-inline: auto;
+      width: min(100cqw, max(10rem, calc(100cqh - 3.4rem)), 52svh);
     }
 
     .lead,
@@ -241,6 +263,29 @@ const notes = path.map((square) => `N${squareName(square)}`);
 
     .n {
       font-size: 3.5rem;
+    }
+  }
+
+  /* Short phones: tighter spacing so the board keeps a usable size */
+  @media (max-width: 60rem) and (max-height: 42rem) {
+    .pin {
+      padding-block: calc(4rem + var(--space-sm)) var(--space-md);
+    }
+
+    .layout {
+      gap: var(--space-md);
+    }
+
+    h2 {
+      font-size: var(--text-2xl);
+    }
+
+    .count {
+      margin-top: var(--space-xs);
+    }
+
+    .n {
+      font-size: 2.25rem;
     }
   }
 </style>

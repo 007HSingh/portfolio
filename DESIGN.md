@@ -44,7 +44,7 @@ The accent never fills more than about 5% of the first screen (Hallmark gate 23)
 - **After first input or 4 s:** `src/scripts/motion.ts` loads GSAP (ScrollTrigger, SplitText) and Lenis for smooth scrolling.
 - **Always-on, tiny:** `src/scripts/boot.ts` adds the registration-mark cursor, the dot paper that swells near the pointer, the header that hides on scroll down, and the progress line.
 - Transform and opacity only; no layout animation. Pointer effects only on fine pointers.
-- **Reduced motion:** no Lenis, no ScrollTrigger, no cursor, no dot field. The Tour shows the finished path, the ticker wraps, the board is one still frame.
+- **Reduced motion:** no Lenis, no ScrollTrigger, no cursor, no dot field. The Tour shows the finished path, the ticker wraps, the board is one still frame. Changing the preference during a visit stops the effects and restores these states.
 - **Scripting off:** every section shows its finished state.
 - Vanta and Three.js are declined (ADR-024).
 

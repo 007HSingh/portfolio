@@ -47,7 +47,7 @@ const external = [
     transition: transform var(--dur-long) var(--ease-out);
   }
 
-  .site-header[data-hidden] {
+  .site-header[data-hidden]:not(:focus-within) {
     transform: translateY(-101%);
   }
 

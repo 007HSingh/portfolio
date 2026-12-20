@@ -11,8 +11,8 @@
 | Governance docs | Up to date |
 | Scaffold | Merged into `dev` (PR #1) |
 | Pages | `/` (hero, ticker, pinned tour, stack, contact), `/404` (stalemate), `robots.txt`, sitemap |
-| Tokens, fonts, layout | Tokens in `global.css`; Geist and Geist Mono loaded; Newsreader installed but unused until the blog |
-| Knight's Tour hero | Built on `feat/knights-tour`, awaiting PR into `dev`. Logic in `src/lib/knights-tour.ts` (17 tests); island in `src/components/islands/KnightsTour.astro` (about 3.0 KB gzipped) |
+| Tokens, fonts, layout | Tokens in `src/styles/tokens.css`; the layout loads Hedvig Letters Serif and Geist; Geist Mono and Newsreader are installed but not loaded (Newsreader waits for the blog) |
+| Knight's Tour hero | Merged into `dev` (PR #3). Logic in `src/lib/knights-tour.ts` (17 tests); canvas island in `src/components/islands/KnightsTour.astro`; scroll-scrubbed tour in `src/components/home/Tour.astro` |
 | Blog, projects, about | Not started (nav list in `src/lib/site.ts` is empty until pages exist) |
 | Deploy | Developer sets `SITE_URL` as a Workers Builds build variable (not a runtime variable; static-asset Workers have none) |
 
@@ -22,7 +22,7 @@ Nothing blocks development. Decisions pending: OQ-9 (comments/analytics, default
 
 ## 3. NEXT STEP
 
-1. Open the PR for `feat/studio-redesign` into `dev`. It builds on `feat/knights-tour`, so merge that first or open one PR for both. Then run PageSpeed Insights on the preview deploy: the lab numbers below came from a sandbox with no GPU.
+1. Merge PR #4 (`feat/studio-redesign` into `dev`) once CI is green, then run PageSpeed Insights on the preview deploy: the lab numbers below came from a sandbox with no GPU.
 2. If mobile performance is under 95 on real hardware, move the hero board from canvas to SVG plus the Web Animations API (compositor-driven, no per-frame JS).
 3. Check on real devices: touch steering of the board, Lenis feel on a trackpad and a phone, the pinned Tour on short screens.
 4. Then `feat/projects`, `feat/blog`, `feat/about`. One real project write-up will do more for visitors than any visual change.
@@ -48,9 +48,7 @@ Nothing blocks development. Decisions pending: OQ-9 (comments/analytics, default
 
 ## 5. Deviations & Notes
 
-- Board squares are drawn as dark squares at about 60% `surface-raised` (light squares empty), not the literal 4% in `DESIGN.md` section 5, which would be close to invisible on the canvas.
 - Hover or tap restarts the tour from the chosen square instead of resuming mid-tour (ADR-022).
-- Hover steering is ignored over the hero copy (`data-hero-copy`) so reading never moves the knight.
 - The static fallback is hidden once the canvas starts (`data-ready`).
 - Vanta.js was declined (ADR-024); the dot paper that swells near the pointer replaces it.
 - Smooth scrolling and scroll effects wait for the first input or 4 s, to keep the page interactive early.

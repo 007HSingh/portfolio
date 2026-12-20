@@ -9,11 +9,11 @@ import KnightsTour from "../islands/KnightsTour.astro";
       <div class="nameplate">
         <span class="guide guide-cap" aria-hidden="true"></span>
         <h1>
-          <span class="line">
+          <span class="line" data-drift="left">
             <span>Harsh</span>
           </span>
           <br />
-          <span class="line">
+          <span class="line" data-drift="right">
             <span>Singh</span>
           </span>
         </h1>
@@ -30,17 +30,19 @@ import KnightsTour from "../islands/KnightsTour.astro";
       </div>
     </div>
 
-    <figure class="plate">
-      <i class="crop crop-a"></i>
-      <i class="crop crop-b"></i>
-      <i class="crop crop-c"></i>
-      <i class="crop crop-d"></i>
-      <KnightsTour />
-      <figcaption class="plate-caption">
-        <span data-tour-move>Knight’s tour, move 1 of 64</span>
-        <b data-tour-notation></b>
-      </figcaption>
-    </figure>
+    <div data-drift="board">
+      <figure class="plate">
+        <i class="crop crop-a"></i>
+        <i class="crop crop-b"></i>
+        <i class="crop crop-c"></i>
+        <i class="crop crop-d"></i>
+        <KnightsTour />
+        <figcaption class="plate-caption">
+          <span data-tour-move>Knight’s tour, move 1 of 64</span>
+          <b data-tour-notation></b>
+        </figcaption>
+      </figure>
+    </div>
   </div>
 </section>
 
@@ -81,7 +83,7 @@ import KnightsTour from "../islands/KnightsTour.astro";
     animation: rise 0.75s var(--ease-out) backwards;
   }
 
-  .line:nth-child(2) > span {
+  .line:nth-of-type(2) > span {
     animation-delay: 0.08s;
   }
 
