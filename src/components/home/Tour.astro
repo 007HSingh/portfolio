@@ -249,7 +249,7 @@ const notes = path.map((square) => `N${squareName(square)}`);
 
     /* 3.4rem leaves room for a caption that wraps to two lines */
     .plate {
-      width: min(100cqw, max(10rem, calc(100cqh - 3.4rem)), 52svh);
+      width: min(100cqw, max(0px, calc(100cqh - 3.4rem)), 52svh);
     }
 
     .lead,
@@ -286,6 +286,24 @@ const notes = path.map((square) => `N${squareName(square)}`);
 
     .n {
       font-size: 2.25rem;
+    }
+  }
+
+  /* Short landscape: copy beside the board, since stacking leaves the board too small */
+  @media (max-width: 60rem) and (max-height: 42rem) and (orientation: landscape) {
+    .layout {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1fr);
+      align-items: center;
+    }
+
+    /* The caption label drops so the live note stays on one line */
+    .plate {
+      width: min(100cqw, max(0px, calc(100cqh - 2.25rem)));
+    }
+
+    .plate-caption span {
+      display: none;
     }
   }
 </style>

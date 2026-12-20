@@ -58,6 +58,17 @@ export function stopMotion() {
 
 function anchorLinks(lenis: Lenis, signal: AbortSignal) {
   // The skip link keeps native navigation so focus moves with the scroll
+  document.querySelectorAll<HTMLAnchorElement>(".skip-link").forEach((link) => {
+    link.addEventListener(
+      "click",
+      () => {
+        // Stop an in-flight wheel tween so it cannot pull the viewport off the target
+        lenis.scrollTo(lenis.animatedScroll, { immediate: true, force: true });
+      },
+      { signal }
+    );
+  });
+
   const links = document.querySelectorAll<HTMLAnchorElement>(
     'a[href^="#"]:not(.skip-link)'
   );

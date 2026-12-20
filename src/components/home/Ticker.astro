@@ -37,23 +37,26 @@ const KNIGHT =
     will-change: transform;
   }
 
+  /* Finished state: wraps in place for no-JS and reduced-motion visitors */
   .slide {
     display: flex;
-    width: max-content;
-    animation: slide 60s linear infinite;
-  }
-
-  .ticker:hover .slide {
-    animation-play-state: paused;
+    flex-wrap: wrap;
   }
 
   .set {
     display: flex;
     flex: none;
+    flex-wrap: wrap;
     align-items: center;
+    width: 100%;
     margin: 0;
     padding: var(--space-md) 0;
+    row-gap: var(--space-xs);
     list-style: none;
+  }
+
+  .set:last-child {
+    display: none;
   }
 
   li {
@@ -73,27 +76,32 @@ const KNIGHT =
     fill: var(--color-accent);
   }
 
-  @keyframes slide {
-    to {
-      transform: translateX(-50%);
+  /* The strip moves only when the script class is present and motion is allowed */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.js) .slide {
+      width: max-content;
+      flex-wrap: nowrap;
+      animation: slide 60s linear infinite;
+    }
+
+    :global(html.js) .set {
+      flex-wrap: nowrap;
+      width: auto;
+      row-gap: 0;
+    }
+
+    :global(html.js) .set:last-child {
+      display: flex;
+    }
+
+    :global(html.js) .ticker:hover .slide {
+      animation-play-state: paused;
     }
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .slide {
-      width: auto;
-      flex-wrap: wrap;
-      animation: none;
-    }
-
-    .set {
-      flex-wrap: wrap;
-      width: 100%;
-      row-gap: var(--space-xs);
-    }
-
-    .set:last-child {
-      display: none;
+  @keyframes slide {
+    to {
+      transform: translateX(-50%);
     }
   }
 </style>
