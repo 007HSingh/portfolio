@@ -1,0 +1,279 @@
+---
+import { tearShapes } from "../../lib/tear";
+
+const shapes = tearShapes();
+const lips = shapes.filter((s) => s.name.startsWith("lip"));
+const petals = shapes.filter((s) => !s.name.startsWith("lip"));
+// Each piece sits in its own tight box; rotation turns around the screen center
+const place = ({ box }: (typeof shapes)[number]) =>
+  `left:${box.x}px;top:${box.y}px;width:${box.width}px;height:${box.height}px;transform-origin:${-box.x}px ${-box.y}px`;
+---
+
+<!-- Torn cover: pre-cut pieces that only move, so it costs no repaint -->
+<div class="cover" aria-hidden="true" data-cover>
+  <div class="field">
+    {lips.map((s) => (
+      <div class={`piece lip ${s.name}`} style={place(s)}>
+        <i class="rim" style={`clip-path:${s.rim}`} />
+        <i class="dark" style={`clip-path:${s.dark}`} />
+      </div>
+    ))}
+    {petals.map((s) => (
+      <div class={`piece petal ${s.name}`} style={place(s)}>
+        <i class="rim" style={`clip-path:${s.rim}`} />
+        <i class="dark opened" style={`clip-path:${s.dark}`} />
+        <i class="dark closed" style={`clip-path:${s.full}`} />
+      </div>
+    ))}
+  </div>
+  <i class="mark m1"></i>
+  <i class="mark m2"></i>
+  <i class="mark m3"></i>
+  <i class="mark m4"></i>
+</div>
+
+<script is:inline>
+  // Plays once per tab session; any input skips it; reduced motion never sees it
+  (() => {
+    const root = document.documentElement;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    try {
+      const forced = /[?&]tear\b/.test(location.search);
+      if (!forced && sessionStorage.getItem("tear")) return;
+      sessionStorage.setItem("tear", "1");
+    } catch {
+      // Storage blocked: the cover simply plays every visit
+    }
+    root.classList.add("has-cover");
+    const skip = () => root.classList.add("tear-skip");
+    ["pointerdown", "keydown", "wheel", "touchstart"].forEach((name) =>
+      addEventListener(name, skip, { once: true, passive: true })
+    );
+    setTimeout(skip, 4500);
+    const cover = document.querySelector("[data-cover]");
+    cover?.addEventListener("animationend", (event) => {
+      if (event.target === cover) cover.remove();
+    });
+  })();
+</script>
+
+<style>
+  .cover {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: none;
+    overflow: clip;
+  }
+
+  .field {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+  }
+
+  .piece {
+    position: absolute;
+  }
+
+  .piece i {
+    position: absolute;
+    inset: 0;
+    display: block;
+  }
+
+  .rim {
+    background: var(--color-paper-hi);
+  }
+
+  .dark {
+    background: var(--color-ink);
+  }
+
+  /* Printed corner marks stay put until the cover is gone */
+  .mark {
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    border: 0 solid color-mix(in oklab, var(--color-paper) 40%, transparent);
+    animation: marks-out 0.3s linear 0.55s both;
+  }
+
+  .m1 {
+    top: var(--space-xl);
+    left: var(--space-xl);
+    border-top-width: 1px;
+    border-left-width: 1px;
+  }
+
+  .m2 {
+    top: var(--space-xl);
+    right: var(--space-xl);
+    border-top-width: 1px;
+    border-right-width: 1px;
+  }
+
+  .m3 {
+    bottom: var(--space-xl);
+    left: var(--space-xl);
+    border-bottom-width: 1px;
+    border-left-width: 1px;
+  }
+
+  .m4 {
+    right: var(--space-xl);
+    bottom: var(--space-xl);
+    border-right-width: 1px;
+    border-bottom-width: 1px;
+  }
+
+  @keyframes marks-out {
+    to {
+      opacity: 0;
+    }
+  }
+
+  /* The lips part first: a small slit that widens */
+  .lipTop {
+    animation: lip-up 2.4s linear both;
+  }
+
+  .lipBottom {
+    animation: lip-down 2.4s linear both;
+  }
+
+  @keyframes lip-up {
+    0%,
+    14% {
+      transform: translateY(-4px);
+      animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1);
+    }
+
+    40% {
+      transform: translateY(-40px);
+      animation-timing-function: cubic-bezier(0.55, 0, 0.9, 0.4);
+    }
+
+    100% {
+      transform: translateY(-120vh) rotate(-4deg);
+    }
+  }
+
+  @keyframes lip-down {
+    0%,
+    14% {
+      transform: translateY(4px);
+      animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1);
+    }
+
+    40% {
+      transform: translateY(40px);
+      animation-timing-function: cubic-bezier(0.55, 0, 0.9, 0.4);
+    }
+
+    100% {
+      transform: translateY(120vh) rotate(4deg);
+    }
+  }
+
+  /* Then the four petals peel away from the center */
+  .petal {
+    animation: 1.45s cubic-bezier(0.6, 0, 0.9, 0.35) var(--open) both;
+  }
+
+  .tl {
+    --open: 0.66s;
+    animation-name: peel-tl;
+  }
+
+  .tr {
+    --open: 0.74s;
+    animation-name: peel-tr;
+  }
+
+  .br {
+    --open: 0.66s;
+    animation-name: peel-br;
+  }
+
+  .bl {
+    --open: 0.74s;
+    animation-name: peel-bl;
+  }
+
+  @keyframes peel-tl {
+    to {
+      transform: translate(-78vw, -84vh) rotate(-16deg);
+    }
+  }
+
+  @keyframes peel-tr {
+    to {
+      transform: translate(78vw, -84vh) rotate(14deg);
+    }
+  }
+
+  @keyframes peel-br {
+    to {
+      transform: translate(78vw, 84vh) rotate(-15deg);
+    }
+  }
+
+  @keyframes peel-bl {
+    to {
+      transform: translate(-78vw, 84vh) rotate(13deg);
+    }
+  }
+
+  /* While a petal is still seated, a full dark layer hides its pale rim */
+  .petal .closed {
+    animation: swap-out 0.01s linear var(--open) both;
+  }
+
+  .petal .opened {
+    animation: swap-in 0.01s linear var(--open) both;
+  }
+
+  @keyframes swap-out {
+    from {
+      visibility: visible;
+    }
+
+    to {
+      visibility: hidden;
+    }
+  }
+
+  @keyframes swap-in {
+    from {
+      visibility: hidden;
+    }
+
+    to {
+      visibility: visible;
+    }
+  }
+
+  @keyframes cover-gone {
+    0%,
+    99.9% {
+      visibility: visible;
+    }
+
+    100% {
+      visibility: hidden;
+    }
+  }
+</style>
+
+<style is:global>
+  /* State classes live on the root element, so these cannot be scoped */
+  html.has-cover .cover {
+    display: block;
+    animation: cover-gone 2.4s linear both;
+  }
+
+  html.tear-skip .cover {
+    display: none;
+  }
+</style>

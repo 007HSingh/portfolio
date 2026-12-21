@@ -2,6 +2,11 @@
 
 Notable changes, newest first, grouped by ISO date. Tag visitor-visible changes `[user]`; leave tooling/infrastructure untagged.
 
+## 2026-12-20
+
+### Torn cover intro [user]
+The home page now opens with a dark sheet that has a small tear in the middle. The tear widens and the sheet peels away in four pieces to reveal the site. Click, tap, press a key or scroll to skip it. It plays once per browser tab and is skipped entirely if you prefer reduced motion.
+
 ## 2026-12-19
 
 ### Studio redesign [user]

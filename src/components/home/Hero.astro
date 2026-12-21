@@ -168,3 +168,12 @@ import KnightsTour from "../islands/KnightsTour.astro";
     }
   }
 </style>
+
+<style is:global>
+  /* The torn cover is the intro, so the page waits underneath already finished */
+  html.has-cover
+    .hero
+    :is(.line > span, .guide, .tagline, .actions, .plate, .crop) {
+    animation: none;
+  }
+</style>
