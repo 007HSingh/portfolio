@@ -51,14 +51,13 @@ const sides = ["left", "right"] as const;
       // Storage blocked: the cover simply plays every visit
     }
     const cover = document.querySelector("[data-cover]");
-    // ?cover=plastic previews the vinyl-sheet variant
     cover?.setAttribute(
       "data-material",
       query.get("cover") === "plastic" ? "plastic" : "rug"
     );
     root.classList.add("has-cover");
     const skip = () => root.classList.add("tear-skip");
-    ["pointerdown", "keydown", "wheel", "touchstart"].forEach((name) =>
+    ["pointerdown", "keydown", "click", "wheel", "touchstart"].forEach((name) =>
       addEventListener(name, skip, { once: true, passive: true })
     );
     setTimeout(skip, 4500);
@@ -87,13 +86,15 @@ const sides = ["left", "right"] as const;
 
   .left {
     left: 0;
-    box-shadow: 14px 0 48px -8px rgb(0 0 0 / 0.55);
+    box-shadow: 14px 0 48px -8px
+      color-mix(in oklab, var(--color-cover-shadow) 55%, transparent);
     animation: open-left 2.3s linear both;
   }
 
   .right {
     right: 0;
-    box-shadow: -14px 0 48px -8px rgb(0 0 0 / 0.55);
+    box-shadow: -14px 0 48px -8px
+      color-mix(in oklab, var(--color-cover-shadow) 55%, transparent);
     animation: open-right 2.3s linear both;
   }
 
@@ -133,7 +134,7 @@ const sides = ["left", "right"] as const;
     background: linear-gradient(
       to right,
       transparent 55%,
-      rgb(0 0 0 / 0.38) 100%
+      color-mix(in oklab, var(--color-cover-shadow) 38%, transparent) 100%
     );
   }
 
@@ -142,7 +143,7 @@ const sides = ["left", "right"] as const;
     background: linear-gradient(
       to left,
       transparent 55%,
-      rgb(0 0 0 / 0.38) 100%
+      color-mix(in oklab, var(--color-cover-shadow) 38%, transparent) 100%
     );
   }
 
@@ -192,7 +193,6 @@ const sides = ["left", "right"] as const;
     fill: var(--color-ink);
   }
 
-  /* A stitched binding along the cut edge */
   .binding {
     top: 0;
     bottom: 0;
@@ -217,7 +217,6 @@ const sides = ["left", "right"] as const;
     border-right: 1px solid var(--color-accent);
   }
 
-  /* Loose threads hang past the edge, over the other panel */
   .fringe {
     top: 0;
     bottom: 0;
@@ -239,28 +238,27 @@ const sides = ["left", "right"] as const;
     mask-image: linear-gradient(to left, black 30%, transparent);
   }
 
-  /* Vinyl sheet variant, for ?cover=plastic */
   [data-material="plastic"] .panel {
     background:
       linear-gradient(
         115deg,
         transparent 0 16%,
-        rgb(255 255 255 / 0.2) 19%,
+        color-mix(in oklab, var(--color-cover-gloss) 20%, transparent) 19%,
         transparent 27%,
         transparent 52%,
-        rgb(255 255 255 / 0.11) 55%,
+        color-mix(in oklab, var(--color-cover-gloss) 11%, transparent) 55%,
         transparent 63%
       ),
       linear-gradient(
         98deg,
         transparent 0 38%,
-        rgb(255 255 255 / 0.12) 38.4%,
+        color-mix(in oklab, var(--color-cover-gloss) 12%, transparent) 38.4%,
         transparent 38.9%,
         transparent 71%,
-        rgb(255 255 255 / 0.1) 71.3%,
+        color-mix(in oklab, var(--color-cover-gloss) 10%, transparent) 71.3%,
         transparent 71.9%
       ),
-      linear-gradient(160deg, oklch(26% 0.04 245), oklch(15% 0.03 250));
+      linear-gradient(160deg, var(--color-vinyl), var(--color-vinyl-deep));
   }
 
   [data-material="plastic"] :is(.checker, .trim, .fringe) {
@@ -270,8 +268,8 @@ const sides = ["left", "right"] as const;
   [data-material="plastic"] .binding {
     background: linear-gradient(
       to right,
-      rgb(255 255 255 / 0.28),
-      rgb(255 255 255 / 0.05)
+      color-mix(in oklab, var(--color-cover-gloss) 28%, transparent),
+      color-mix(in oklab, var(--color-cover-gloss) 5%, transparent)
     );
     border: 0;
   }
@@ -280,7 +278,6 @@ const sides = ["left", "right"] as const;
     stroke: var(--color-paper-hi);
   }
 
-  /* Hold, ease apart a sliver, then draw open to the sides */
   @keyframes open-left {
     0%,
     20% {

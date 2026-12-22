@@ -15,6 +15,7 @@ Components use semantic tokens only (AGENTS L3). The theme-color meta in `src/li
 | Rules | `rule` | hairlines only |
 | Signal | `accent` | buttons, trail, ticker marks; text on paper uses `accent-text` (5.5:1) |
 | Night band | `ink` background, `paper` text, `night-muted` | contact, ticker, footer |
+| Cover | `cover-shadow`, `cover-gloss`, `vinyl`, `vinyl-deep` | intro cover only, mixed with transparency where needed |
 
 The accent never fills more than about 5% of the first screen (Hallmark gate 23).
 
