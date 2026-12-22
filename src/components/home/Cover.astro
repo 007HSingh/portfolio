@@ -1,0 +1,293 @@
+---
+import rug from "../../assets/rug-weave.webp";
+
+const KNIGHT =
+  "M20 90 L24 80 C25 64 36 54 44 44 C40 43 36 44 33 47 L26 52 C23 54 20 53 18 51 C16 49 17 46 19 44 L28 30 C31 25 33 21 33 17 L39 22 C42 19 46 17 50 17 L52 8 L60 16 C74 22 82 38 82 58 C82 70 80 80 80 90 Z";
+const sides = ["left", "right"] as const;
+---
+
+<!-- Two woven panels part from the center; they only move, so nothing repaints -->
+<div
+  class="cover"
+  aria-hidden="true"
+  data-cover
+  style={`--rug:url(${rug.src})`}
+>
+  {sides.map((side) => (
+    <div class={`panel ${side}`}>
+      <div class="field"></div>
+      <div class="checker top"></div>
+      <div class="checker bottom"></div>
+      <div class="trim"></div>
+      <div class="shade"></div>
+      <div class="binding"></div>
+      <div class="fringe"></div>
+      <div class="half">
+        <svg class="medal" viewBox="0 0 300 300">
+          <circle cx="150" cy="150" r="128" class="disc" />
+          <circle cx="150" cy="150" r="128" class="ring" />
+          <circle cx="150" cy="150" r="112" class="ring thin" />
+          <g transform="translate(86 86) scale(1.28)">
+            <path d={KNIGHT} class="knight" />
+            <circle cx="47" cy="32" r="2.8" class="eye" />
+          </g>
+        </svg>
+      </div>
+    </div>
+  ))}
+</div>
+
+<script is:inline>
+  // Plays once per tab session; any input skips it; reduced motion never sees it
+  (() => {
+    const root = document.documentElement;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const query = new URLSearchParams(location.search);
+    try {
+      const forced = query.has("cover") || query.has("tear");
+      if (!forced && sessionStorage.getItem("cover")) return;
+      sessionStorage.setItem("cover", "1");
+    } catch {
+      // Storage blocked: the cover simply plays every visit
+    }
+    const cover = document.querySelector("[data-cover]");
+    root.classList.add("has-cover");
+    const skip = () => root.classList.add("tear-skip");
+    ["pointerdown", "keydown", "click", "wheel", "touchstart"].forEach((name) =>
+      addEventListener(name, skip, { once: true, passive: true })
+    );
+    setTimeout(skip, 4500);
+    cover?.addEventListener("animationend", (event) => {
+      if (event.target === cover) cover.remove();
+    });
+  })();
+</script>
+
+<style>
+  .cover {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: none;
+    overflow: clip;
+  }
+
+  .panel {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 50.2%;
+    background: var(--color-ink) var(--rug) 0 0 / 256px 256px;
+  }
+
+  .left {
+    left: 0;
+    box-shadow: 14px 0 48px -8px
+      color-mix(in oklab, var(--color-cover-shadow) 55%, transparent);
+    animation: open-left 2.3s linear both;
+  }
+
+  .right {
+    right: 0;
+    box-shadow: -14px 0 48px -8px
+      color-mix(in oklab, var(--color-cover-shadow) 55%, transparent);
+    animation: open-right 2.3s linear both;
+  }
+
+  .panel > * {
+    position: absolute;
+  }
+
+  .checker {
+    inset-inline: 0;
+    height: var(--space-lg);
+    background: repeating-conic-gradient(
+        var(--color-paper-3) 0 25%,
+        var(--color-ink) 0 50%
+      )
+      0 0 / var(--space-lg) var(--space-lg);
+  }
+
+  .top {
+    top: 0;
+  }
+
+  .bottom {
+    bottom: 0;
+  }
+
+  .trim {
+    inset: calc(var(--space-lg) + var(--space-sm));
+    box-shadow:
+      inset 0 0 0 6px var(--color-accent),
+      inset 0 0 0 10px var(--color-ink),
+      inset 0 0 0 12px var(--color-paper-3);
+  }
+
+  /* Pile lies darker toward the seam, where the rug is folded */
+  .left .shade {
+    inset: 0;
+    background: linear-gradient(
+      to right,
+      transparent 55%,
+      color-mix(in oklab, var(--color-cover-shadow) 38%, transparent) 100%
+    );
+  }
+
+  .right .shade {
+    inset: 0;
+    background: linear-gradient(
+      to left,
+      transparent 55%,
+      color-mix(in oklab, var(--color-cover-shadow) 38%, transparent) 100%
+    );
+  }
+
+  /* The medallion is drawn whole and clipped, so each panel carries half */
+  .half {
+    inset: 0;
+    overflow: clip;
+  }
+
+  .medal {
+    top: 50%;
+    width: min(21rem, 62vw);
+    height: auto;
+    aspect-ratio: 1;
+    margin-top: calc(min(21rem, 62vw) / -2);
+    position: absolute;
+  }
+
+  .left .medal {
+    right: calc(min(21rem, 62vw) / -2);
+  }
+
+  .right .medal {
+    left: calc(min(21rem, 62vw) / -2);
+  }
+
+  .disc {
+    fill: var(--color-ink);
+  }
+
+  .ring {
+    fill: none;
+    stroke: var(--color-accent);
+    stroke-width: 8;
+  }
+
+  .ring.thin {
+    stroke: var(--color-paper-3);
+    stroke-width: 2;
+  }
+
+  .knight {
+    fill: var(--color-paper-hi);
+  }
+
+  .eye {
+    fill: var(--color-ink);
+  }
+
+  .binding {
+    top: 0;
+    bottom: 0;
+    width: var(--space-sm);
+    background:
+      repeating-linear-gradient(
+          to bottom,
+          var(--color-paper-3) 0 7px,
+          transparent 7px 14px
+        )
+        50% 0 / 2px 100% no-repeat,
+      var(--color-ink);
+  }
+
+  .left .binding {
+    right: 0;
+    border-left: 1px solid var(--color-accent);
+  }
+
+  .right .binding {
+    left: 0;
+    border-right: 1px solid var(--color-accent);
+  }
+
+  .fringe {
+    top: 0;
+    bottom: 0;
+    width: var(--space-sm);
+    background: repeating-linear-gradient(
+      to bottom,
+      color-mix(in oklab, var(--color-paper-3) 70%, var(--color-ink)) 0 2px,
+      transparent 2px 5px
+    );
+  }
+
+  .left .fringe {
+    right: calc(var(--space-sm) * -1);
+    mask-image: linear-gradient(to right, black 30%, transparent);
+  }
+
+  .right .fringe {
+    left: calc(var(--space-sm) * -1);
+    mask-image: linear-gradient(to left, black 30%, transparent);
+  }
+
+  @keyframes open-left {
+    0%,
+    20% {
+      transform: translateX(0);
+      animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1);
+    }
+
+    34% {
+      transform: translateX(-1.4%);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.9, 0.35);
+    }
+
+    100% {
+      transform: translateX(-104%);
+    }
+  }
+
+  @keyframes open-right {
+    0%,
+    20% {
+      transform: translateX(0);
+      animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1);
+    }
+
+    34% {
+      transform: translateX(1.4%);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.9, 0.35);
+    }
+
+    100% {
+      transform: translateX(104%);
+    }
+  }
+
+  @keyframes cover-gone {
+    0%,
+    99.9% {
+      visibility: visible;
+    }
+
+    100% {
+      visibility: hidden;
+    }
+  }
+</style>
+
+<style is:global>
+  /* State classes live on the root element, so these cannot be scoped */
+  html.has-cover .cover {
+    display: block;
+    animation: cover-gone 2.3s linear both;
+  }
+
+  html.tear-skip .cover {
+    display: none;
+  }
+</style>

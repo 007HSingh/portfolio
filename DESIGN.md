@@ -15,6 +15,7 @@ Components use semantic tokens only (AGENTS L3). The theme-color meta in `src/li
 | Rules | `rule` | hairlines only |
 | Signal | `accent` | buttons, trail, ticker marks; text on paper uses `accent-text` (5.5:1) |
 | Night band | `ink` background, `paper` text, `night-muted` | contact, ticker, footer |
+| Cover | `cover-shadow` | intro cover only, mixed with transparency |
 
 The accent never fills more than about 5% of the first screen (Hallmark gate 23).
 
@@ -40,7 +41,8 @@ The accent never fills more than about 5% of the first screen (Hallmark gate 23)
 
 ## 5. Motion (ADR-024, ADR-025)
 
-- **First screen:** CSS only (name rises out of a mask, guides draw, plate fades in). Nothing waits on JavaScript.
+- **Rug cover (ADR-029):** the first visit in a tab opens with two woven panels, a chessboard border and a knight medallion split across the seam. They hold, ease apart a sliver, then slide to the sides. Only `transform` moves. Any click, key, wheel or touch skips it; it never shows with reduced motion or scripting off, nor twice in one tab session. `?cover` forces it.
+- **First screen (when there is no cover):** CSS only (name rises out of a mask, guides draw, plate fades in). Nothing waits on JavaScript.
 - **After first input or 4 s:** `src/scripts/motion.ts` loads GSAP (ScrollTrigger, SplitText) and Lenis for smooth scrolling.
 - **Always-on, tiny:** `src/scripts/boot.ts` adds the registration-mark cursor, the dot paper that swells near the pointer, the header that hides on scroll down, and the progress line.
 - Transform and opacity only; no layout animation. Pointer effects only on fine pointers.
