@@ -40,7 +40,7 @@ The accent never fills more than about 5% of the first screen (Hallmark gate 23)
 
 ## 5. Motion (ADR-024, ADR-025)
 
-- **Torn cover (ADR-028):** the first visit in a tab opens with a dark sheet and a small jagged slit. Two lips part, then four petals peel away from the center. Pieces are pre-cut and only move with `transform`. Any click, key, wheel or touch skips it; it never shows with reduced motion or scripting off, nor twice in one tab session. `?tear` forces it.
+- **Rug cover (ADR-029):** the first visit in a tab opens with two woven panels, a chessboard border and a knight medallion split across the seam. They hold, ease apart a sliver, then slide to the sides. Only `transform` moves. Any click, key, wheel or touch skips it; it never shows with reduced motion or scripting off, nor twice in one tab session. `?cover` forces it and `?cover=plastic` shows the vinyl variant.
 - **First screen (when there is no cover):** CSS only (name rises out of a mask, guides draw, plate fades in). Nothing waits on JavaScript.
 - **After first input or 4 s:** `src/scripts/motion.ts` loads GSAP (ScrollTrigger, SplitText) and Lenis for smooth scrolling.
 - **Always-on, tiny:** `src/scripts/boot.ts` adds the registration-mark cursor, the dot paper that swells near the pointer, the header that hides on scroll down, and the progress line.

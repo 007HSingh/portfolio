@@ -4,8 +4,8 @@ Notable changes, newest first, grouped by ISO date. Tag visitor-visible changes 
 
 ## 2026-12-20
 
-### Torn cover intro [user]
-The home page now opens with a dark sheet that has a small tear in the middle. The tear widens and the sheet peels away in four pieces to reveal the site. Click, tap, press a key or scroll to skip it. It plays once per browser tab and is skipped entirely if you prefer reduced motion.
+### Rug cover intro [user]
+The home page now opens with a woven rug cover: two panels with a chessboard border and a knight medallion that split down the middle and slide off to the sides to reveal the site. Click, tap, press a key or scroll to skip it. It plays once per browser tab and is skipped entirely if you prefer reduced motion. Add `?cover` to the address to replay it, or `?cover=plastic` for a vinyl-sheet version.
 
 ## 2026-12-19
 
