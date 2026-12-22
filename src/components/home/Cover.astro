@@ -51,10 +51,6 @@ const sides = ["left", "right"] as const;
       // Storage blocked: the cover simply plays every visit
     }
     const cover = document.querySelector("[data-cover]");
-    cover?.setAttribute(
-      "data-material",
-      query.get("cover") === "plastic" ? "plastic" : "rug"
-    );
     root.classList.add("has-cover");
     const skip = () => root.classList.add("tear-skip");
     ["pointerdown", "keydown", "click", "wheel", "touchstart"].forEach((name) =>
@@ -236,46 +232,6 @@ const sides = ["left", "right"] as const;
   .right .fringe {
     left: calc(var(--space-sm) * -1);
     mask-image: linear-gradient(to left, black 30%, transparent);
-  }
-
-  [data-material="plastic"] .panel {
-    background:
-      linear-gradient(
-        115deg,
-        transparent 0 16%,
-        color-mix(in oklab, var(--color-cover-gloss) 20%, transparent) 19%,
-        transparent 27%,
-        transparent 52%,
-        color-mix(in oklab, var(--color-cover-gloss) 11%, transparent) 55%,
-        transparent 63%
-      ),
-      linear-gradient(
-        98deg,
-        transparent 0 38%,
-        color-mix(in oklab, var(--color-cover-gloss) 12%, transparent) 38.4%,
-        transparent 38.9%,
-        transparent 71%,
-        color-mix(in oklab, var(--color-cover-gloss) 10%, transparent) 71.3%,
-        transparent 71.9%
-      ),
-      linear-gradient(160deg, var(--color-vinyl), var(--color-vinyl-deep));
-  }
-
-  [data-material="plastic"] :is(.checker, .trim, .fringe) {
-    display: none;
-  }
-
-  [data-material="plastic"] .binding {
-    background: linear-gradient(
-      to right,
-      color-mix(in oklab, var(--color-cover-gloss) 28%, transparent),
-      color-mix(in oklab, var(--color-cover-gloss) 5%, transparent)
-    );
-    border: 0;
-  }
-
-  [data-material="plastic"] .ring {
-    stroke: var(--color-paper-hi);
   }
 
   @keyframes open-left {

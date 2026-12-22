@@ -31,8 +31,8 @@ Nothing blocks development. Decisions pending: OQ-9 (comments/analytics, default
 ## 4. Session Log
 
 ### Session 9 — 2026-12-21
-- Replaced the torn cover with a rug cover that opens from side to side (ADR-029) on `feat/tear-intro`: a tiled 16 KB wool weave, a chessboard border, a split knight medallion, a stitched seam and fringe, and a `?cover=plastic` vinyl variant.
-- Verified in the sandbox: `check`, `lint`, `format:check`, `test`, `build`; the opening at exact times on desktop and a 390px phone. In a GPU-less Lighthouse lab the rug cover is heavier than the torn one (mean TBT about 3.6 s against about 1.9 s; 1.2 s with no cover) and the plastic variant costs the same, so the cost is the two large layers and not the texture. Not verified: a real GPU, real touch.
+- Replaced the torn cover with a rug cover that opens from side to side (ADR-029) on `feat/tear-intro`: a tiled 16 KB wool weave, a chessboard border, a split knight medallion, a stitched seam and fringe.
+- Verified in the sandbox: `check`, `lint`, `format:check`, `test`, `build`; the opening at exact times on desktop and a 390px phone. In a GPU-less Lighthouse lab the rug cover is heavier than the torn one (mean TBT about 3.6 s against about 1.9 s; 1.2 s with no cover), so the cost is the two large layers and not the texture. Not verified: a real GPU, real touch.
 
 ### Session 8 — 2026-12-20
 - Added the torn cover intro on `feat/tear-intro` (ADR-028), branched from `feat/studio-redesign`. First built with an animated `clip-path` hole, which looked right but repainted the screen every frame (lab TBT 6.9 s); rebuilt as six pre-cut pieces that only move with `transform`, each in its own tight box.
@@ -50,5 +50,5 @@ Nothing blocks development. Decisions pending: OQ-9 (comments/analytics, default
 - The static fallback is hidden once the canvas starts (`data-ready`).
 - Vanta.js was declined (ADR-024); the dot paper that swells near the pointer replaces it.
 - Smooth scrolling and scroll effects wait for the first input or 4 s, to keep the page interactive early.
-- The cover plays once per tab session, is skipped by any click, key, wheel or touch, and never shows with reduced motion or scripting off. `?cover` replays it and `?cover=plastic` shows the vinyl variant (ADR-029).
+- The cover plays once per tab session, is skipped by any click, key, wheel or touch, and never shows with reduced motion or scripting off. `?cover` replays it (ADR-029).
 - Animating `clip-path` for the tear was tried and dropped: it repaints the screen every frame. Keep the pieces transform-only.

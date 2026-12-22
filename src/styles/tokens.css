@@ -30,9 +30,6 @@
   --color-dot: color-mix(in oklab, var(--color-ink) 20%, transparent);
   --color-mark: color-mix(in oklab, var(--color-ink) 72%, transparent);
   --color-cover-shadow: oklch(0% 0 0);
-  --color-cover-gloss: oklch(100% 0 0);
-  --color-vinyl: oklch(26% 0.04 245);
-  --color-vinyl-deep: oklch(15% 0.03 250);
   --font-display: "Hedvig Letters Serif", ui-serif, Georgia, serif;
   --font-body: "Geist", ui-sans-serif, system-ui, sans-serif;
   --radius-card: 3px;
