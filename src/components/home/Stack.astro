@@ -44,19 +44,6 @@ import { skills } from "../../lib/site";
       transform var(--dur-long) var(--ease-out);
   }
 
-  li::before {
-    content: "";
-    position: absolute;
-    left: calc(var(--shift) * -1);
-    top: 50%;
-    width: calc(var(--shift) * 0.6);
-    height: 2px;
-    background: var(--color-accent);
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform var(--dur-long) var(--ease-out);
-  }
-
   /* The rows dim only when the script can light them up again */
   ul:global(.is-live) li {
     color: var(--color-muted);
@@ -67,8 +54,13 @@ import { skills } from "../../lib/site";
     transform: translateX(var(--shift));
   }
 
-  li:global(.is-active)::before {
-    transform: scaleX(1);
+  /* With the companion knight, rows keep a gutter so it never covers a name */
+  ul:global(.has-companion) li {
+    padding-left: var(--shift);
+  }
+
+  ul:global(.has-companion) li:global(.is-active) {
+    transform: translateX(var(--space-xs));
   }
 
   li:hover {

@@ -3,6 +3,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
 import Lenis from "lenis";
+import { startCompanion } from "./companion";
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
@@ -34,7 +35,7 @@ export function startMotion() {
       heroDrift();
       reveals();
       ticker(lenis, restores);
-      tourScrub(restores);
+      startCompanion(restores, lifetime.signal);
       stackFocus(restores);
       magnets(finePointer, lifetime.signal);
     });
@@ -158,77 +159,6 @@ function ticker(lenis: Lenis, restores: Restore[]) {
     settle = window.setTimeout(() => skew(0), 120);
   });
   restores.push(() => clearTimeout(settle));
-}
-
-function tourScrub(restores: Restore[]) {
-  const section = document.querySelector<HTMLElement>("[data-tour]");
-  if (!section) return;
-  const segs = gsap.utils.toArray<SVGLineElement>(".seg", section);
-  const visits = gsap.utils.toArray<SVGRectElement>(".visit", section);
-  const knight = section.querySelector("[data-knight]");
-  const lift = section.querySelector("[data-lift]");
-  const count = section.querySelector("[data-tour-n]");
-  const note = section.querySelector("[data-tour-note]");
-  const first = segs[0];
-  if (!first || !knight || !lift || !count || !note) return;
-
-  const notes = JSON.parse(section.dataset.notes ?? "[]") as string[];
-  const total = segs.length + 1;
-  const liftBy = 21;
-  const num = (el: Element, attr: string) => Number(el.getAttribute(attr));
-
-  // Finished state from the markup, put back when the scrub stops
-  const finalTransform = knight.getAttribute("transform");
-  const finalCount = count.textContent;
-  const finalNote = note.textContent;
-  restores.push(() => {
-    if (finalTransform === null) knight.removeAttribute("transform");
-    else knight.setAttribute("transform", finalTransform);
-    count.textContent = finalCount;
-    note.textContent = finalNote;
-  });
-
-  gsap.set(knight, { x: num(first, "x1"), y: num(first, "y1") });
-  gsap.set(segs, { strokeDashoffset: 1 });
-  gsap.set(visits.slice(1), { opacity: 0 });
-  count.textContent = "1";
-  note.textContent = notes[0] ?? "";
-
-  const timeline = gsap.timeline({
-    scrollTrigger: {
-      trigger: section,
-      start: "top top",
-      end: () => `+=${innerHeight * 3.2}`,
-      pin: true,
-      scrub: 0.6,
-      anticipatePin: 1,
-      invalidateOnRefresh: true,
-      onUpdate(self) {
-        const n = 1 + Math.round(self.progress * (total - 1));
-        count.textContent = String(n);
-        note.textContent = notes[n - 1] ?? "";
-      },
-    },
-  });
-
-  segs.forEach((seg, i) => {
-    timeline
-      .to(
-        knight,
-        {
-          x: num(seg, "x2"),
-          y: num(seg, "y2"),
-          duration: 0.85,
-          ease: "power2.inOut",
-        },
-        i
-      )
-      .to(seg, { strokeDashoffset: 0, duration: 0.85, ease: "power2.inOut" }, i)
-      .to(lift, { y: -liftBy, duration: 0.425, ease: "power2.out" }, i)
-      .to(lift, { y: 0, duration: 0.425, ease: "power2.in" }, i + 0.425)
-      .to(visits[i + 1] ?? [], { opacity: 0.22, duration: 0.3 }, i + 0.7);
-  });
-  timeline.to({}, { duration: 0.6 });
 }
 
 function stackFocus(restores: Restore[]) {

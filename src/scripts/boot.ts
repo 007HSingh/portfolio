@@ -78,7 +78,7 @@ function startCursor() {
       const target = event.target;
       const hot =
         target instanceof Element &&
-        target.closest("a, button, [data-magnetic], [data-knights-tour]");
+        target.closest("a, button, [data-magnetic]");
       cursor.toggleAttribute("data-hot", Boolean(hot));
       if (!frame) frame = requestAnimationFrame(step);
     },
