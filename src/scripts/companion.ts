@@ -36,7 +36,7 @@ export function startCompanion(restores: Restore[], signal: AbortSignal) {
       size,
     };
     // It leaves as soon as scrolling starts, unless the board is still below
-    // the middle of the screen (phones), where it waits to be seen first
+    // the middle of the screen (phones), where it waits to be seen first.
     const start = Math.max(height * 0.03, centerOf(board!) - height * 0.55);
     const arrive = centerOf(first!) - height / 2;
     jump = {
@@ -60,9 +60,12 @@ export function startCompanion(restores: Restore[], signal: AbortSignal) {
   let lean = 0;
   let previous = scrollY;
   let queued = false;
+  let frame = 0;
 
   function render() {
     queued = false;
+    // A frame queued before motion stopped must not take the board again
+    if (signal.aborted) return;
     const live = board!.liveKnight;
     // At the top the board draws its own knight; past that the companion does
     if (!live || scrollY <= jump.start) {
@@ -100,7 +103,7 @@ export function startCompanion(restores: Restore[], signal: AbortSignal) {
   function schedule() {
     if (queued) return;
     queued = true;
-    requestAnimationFrame(render);
+    frame = requestAnimationFrame(render);
   }
 
   const resize = () => {
@@ -121,6 +124,7 @@ export function startCompanion(restores: Restore[], signal: AbortSignal) {
   observer.observe(document.body);
 
   restores.push(() => {
+    cancelAnimationFrame(frame);
     observer.disconnect();
     list.classList.remove("has-companion");
     board.liveKnight?.release();

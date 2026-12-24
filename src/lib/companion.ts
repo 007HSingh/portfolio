@@ -16,13 +16,13 @@ export interface Span {
 export interface PoseInput {
   scrollY: number;
   viewportHeight: number;
-  /** Where the knight rests on the board, in viewport pixels right now. */
+  // Where the knight rests on the board, in viewport pixels right now
   board: Spot;
-  /** Where it stands beside the list, in viewport pixels. */
+  // Where it stands beside the list, in viewport pixels
   stack: Spot;
-  /** Scroll range over which it jumps from the board to the list. */
+  // Scroll range over which it jumps from the board to the list
   jump: Span;
-  /** Scroll range over which it leaves after the last row. */
+  // Scroll range over which it leaves after the last row
   exit: Span;
 }
 
