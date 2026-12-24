@@ -1,9 +1,65 @@
 ---
 // Live knight's tour for the hero plate; the figure around it owns the caption
+import { fileOf, planTour, rankOf, toSquare } from "../../lib/knights-tour";
+import { KNIGHT } from "../../lib/knight-shape";
+
+// The finished tour, drawn at build time so it shows with scripting off.
+// The geometry matches the canvas: a 7.5% margin around eight squares.
+const MARGIN = 7.5;
+const CELL = 85 / 8;
+const FILES = [..."abcdefgh"];
+const squares = Array.from({ length: 64 }, (_, i) => i);
+const path = planTour(toSquare(0, 0));
+const last = path[path.length - 1] ?? 0;
+const left = (square: number) => MARGIN + fileOf(square) * CELL;
+const top = (square: number) => MARGIN + (7 - rankOf(square)) * CELL;
+const route = path
+  .map(
+    (square, i) =>
+      `${i === 0 ? "M" : "L"}${left(square) + CELL / 2} ${top(square) + CELL / 2}`
+  )
+  .join(" ");
 ---
 
 <div data-knights-tour class="knights-tour" aria-hidden="true">
-  <div class="hero-board"></div>
+  <svg class="hero-board" viewBox="0 0 100 100">
+    {squares.map((square) => (
+      <rect
+        class={(fileOf(square) + rankOf(square)) % 2 === 0 ? "dark" : "light"}
+        x={left(square)}
+        y={top(square)}
+        width={CELL}
+        height={CELL}
+      />
+    ))}
+    {path.map((square) => (
+      <rect
+        class="visited"
+        x={left(square)}
+        y={top(square)}
+        width={CELL}
+        height={CELL}
+      />
+    ))}
+    <rect class="frame" x={MARGIN} y={MARGIN} width="85" height="85" />
+    <path class="route" d={route} />
+    {FILES.map((file, i) => (
+      <>
+        <text x={MARGIN + (i + 0.5) * CELL} y={MARGIN + 85 + CELL * 0.34}>
+          {file}
+        </text>
+        <text x={MARGIN - CELL * 0.34} y={MARGIN + (i + 0.5) * CELL}>
+          {8 - i}
+        </text>
+      </>
+    ))}
+    <g
+      transform={`translate(${left(last) + CELL * 0.2} ${top(last) + CELL * 0.2}) scale(${(CELL * 0.6) / 100})`}
+    >
+      <path class="knight" d={KNIGHT} />
+      <circle class="eye" cx="47" cy="32" r="2.4" />
+    </g>
+  </svg>
   <canvas data-board></canvas>
   <canvas data-live></canvas>
 </div>
@@ -14,17 +70,55 @@
     aspect-ratio: 1;
   }
 
-  /* No-JS fallback board, faded out once the canvas takes over */
+  /* Finished board for scripting off, faded out once the canvas takes over */
   .hero-board {
     position: absolute;
-    inset: 7.5%;
-    background: repeating-conic-gradient(
-        var(--color-paper-3) 0 25%,
-        transparent 0 50%
-      )
-      0 0 / 25% 25%;
-    border: var(--rule-hair) solid var(--color-rule);
+    inset: 0;
+    width: 100%;
+    height: 100%;
     transition: opacity var(--dur-long) linear;
+  }
+
+  .hero-board .dark {
+    fill: var(--color-paper-3);
+  }
+
+  .hero-board .light {
+    fill: none;
+  }
+
+  .hero-board .visited {
+    fill: var(--color-accent);
+    opacity: 0.14;
+  }
+
+  .hero-board .frame {
+    fill: none;
+    stroke: var(--color-rule);
+    stroke-width: 0.25;
+  }
+
+  .hero-board .route {
+    fill: none;
+    stroke: var(--color-accent);
+    stroke-width: 0.35;
+    stroke-opacity: 0.6;
+    stroke-linejoin: round;
+  }
+
+  .hero-board text {
+    fill: var(--color-muted);
+    font-size: 2.2px;
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+
+  .hero-board .knight {
+    fill: var(--color-ink);
+  }
+
+  .hero-board .eye {
+    fill: var(--color-paper-hi);
   }
 
   canvas {
@@ -50,6 +144,8 @@
 </style>
 
 <script>
+  import { KNIGHT } from "../../lib/knight-shape";
+  import { BOARD_READY, type BoardElement } from "../../lib/live-knight";
   import {
     SQUARE_COUNT,
     fileOf,
@@ -75,9 +171,7 @@
   const STATIC_START = toSquare(0, 0);
 
   // Knight silhouette in a 100 x 100 box, facing left
-  const KNIGHT_PATH = new Path2D(
-    "M20 90 L24 80 C25 64 36 54 44 44 C40 43 36 44 33 47 L26 52 C23 54 20 53 18 51 C16 49 17 46 19 44 L28 30 C31 25 33 21 33 17 L39 22 C42 19 46 17 50 17 L52 8 L60 16 C74 22 82 38 82 58 C82 70 80 80 80 90 Z"
-  );
+  const KNIGHT_PATH = new Path2D(KNIGHT);
 
   interface Hop {
     from: Square;
@@ -145,6 +239,8 @@
     let nextHopAt = 0;
     let bornAt = 0;
     let finishedAt: number | null = null;
+    // Set while the companion knight is away from the board
+    let heldAt: number | null = null;
 
     let visible = true;
     let running = false;
@@ -317,6 +413,7 @@
     }
 
     function redirect(target: Square, now: number) {
+      if (heldAt !== null) return;
       const from = hop ? hop.to : position;
       if (target === from && detour.length === 0) return;
 
@@ -423,10 +520,12 @@
     }
 
     function draw(now: number) {
+      // The trail and squares stop fading while the companion is away
+      const clock = heldAt ?? now;
       paintBoard();
-      drawVisited(now);
-      drawTrail(now);
-      drawKnight(now);
+      drawVisited(clock);
+      drawTrail(clock);
+      if (heldAt === null) drawKnight(now);
       ctx.globalAlpha = 1;
     }
 
@@ -461,12 +560,12 @@
         frameId = requestAnimationFrame(frame);
         return;
       }
-      if (lastFrameAt && now - lastFrameAt > 1000) {
+      if (heldAt === null && lastFrameAt && now - lastFrameAt > 1000) {
         if (hop) land(hop, now);
         nextHopAt = now + 300;
       }
       lastFrameAt = now;
-      update(now);
+      if (heldAt === null) update(now);
       draw(now);
       frameId = requestAnimationFrame(frame);
     }
@@ -545,5 +644,42 @@
       beginTour(randomSquare(), performance.now());
       sync();
     }
+
+    (rootEl as BoardElement).liveKnight = {
+      spot() {
+        const { x, y, lift, scale } = pose(heldAt ?? performance.now());
+        const box = canvasEl.getBoundingClientRect();
+        return {
+          x: box.left + x,
+          y: box.top + y - lift,
+          size: layout.cell * 0.6 * scale,
+        };
+      },
+      hold() {
+        if (heldAt !== null) return;
+        heldAt = performance.now();
+        clearTimeout(hoverTimer);
+        draw(heldAt);
+      },
+      release() {
+        if (heldAt === null) return;
+        const now = performance.now();
+        // Shift every timer by the time spent away, so the hop carries on
+        const away = now - heldAt;
+        if (hop) hop.start += away;
+        nextHopAt += away;
+        bornAt += away;
+        if (finishedAt !== null) finishedAt += away;
+        for (let i = 0; i < visitedAt.length; i += 1) {
+          visitedAt[i] = (visitedAt[i] ?? -Infinity) + away;
+        }
+        for (const segment of trail) segment.at += away;
+        heldAt = null;
+        lastFrameAt = 0;
+        if (reducedMotion.matches) drawStatic();
+        else draw(now);
+      },
+    };
+    document.dispatchEvent(new Event(BOARD_READY));
   }
 </script>

@@ -1,7 +1,7 @@
 # DECISIONS.md — Ratified Decisions & Open Questions
 
 > Agents: if a task depends on an open question, ask the developer. Each question has a recommended default so work can continue if the developer says "your call".
-> **Last Updated:** 2026-12-19 (Session 8)
+> **Last Updated:** 2026-12-19 (Session 10)
 
 ## Ratified Decisions
 
@@ -27,6 +27,7 @@
 | ADR-019 | Branching: `feat/*` -> PR into `dev` (CodeRabbit review, squash merge) -> `main` by fast-forward, which deploys. No direct commits to `dev` or `main` | 2026-12-19 | Developer's workflow; squash keeps `dev` to one commit per feature, and the PR title and bullets become the commit message |
 | ADR-020 | TypeScript held at 6.x, not 7.x. `pnpm peers check` showed `@astrojs/check` (Volar) and `typescript-eslint` require TypeScript below 7 | 2026-12-19 | Keeps `pnpm check` and `pnpm lint` working. Revisit when both tools support 7 |
 | ADR-021 | `packageManager` pinned to `pnpm@12.30.1`; Astro scaffold uses the `strict` tsconfig, Vitest for unit tests, Prettier ignoring `*.md` and `src/content/` | 2026-12-19 | Reproducible installs and CI; docs and posts are not auto-formatted |
+| ADR-030 | Remove the pinned Tour section. The live hero board stays; on scroll its knight jumps out from wherever it is at that moment, stands beside each Stack row, leaves after the last one and returns to the board, where the tour resumes | 2026-12-23 | Developer's direction: no forced viewing of 64 hops. The board freezes and hides its own knight while the companion is out, so there is only ever one knight |
 | ADR-022 | Knight's Tour tie-break is farthest from the board center, then lowest index; a hover or tap restarts the tour from the chosen square | 2026-12-19 | Lowest-index tie-break strands the knight from 3 start squares, this one completes from all 64 (unit-tested). A fresh tour from the target always finishes, which resuming mid-tour cannot guarantee |
 | ADR-023 | Redesign to the Studio theme: light proof-sheet look (cool paper, blue-black ink, cadmium-orange signal) with Hedvig Letters Serif for display and Geist for text. Adds `@fontsource/hedvig-letters-serif` (self-hosted display face, no runtime JS). Supersedes the visual system in `DESIGN.md` | 2026-12-19 | Developer chose direction B from the Hallmark deal and the reviewer's findings: the dark look read as the generated default below the hero. The chess motif, terminal voice and Knight's Tour stay |
 | ADR-024 | Add `gsap` (with ScrollTrigger and SplitText) and `lenis`, loaded lazily after first paint, for scroll choreography and smooth scrolling. Removes the animation-library ban in AGENTS section 3. Vanta.js and Three.js are declined | 2026-12-19 | Developer asked for an animated, memorable site. Vanta needs Three.js (about 150 KB gzipped) and its 3D backgrounds fight the printed look, so a 1 KB canvas dot field gives the cursor-reactive feel instead |

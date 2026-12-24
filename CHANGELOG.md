@@ -2,6 +2,11 @@
 
 Notable changes, newest first, grouped by ISO date. Tag visitor-visible changes `[user]`; leave tooling/infrastructure untagged.
 
+## 2026-12-23
+
+### The knight comes with you [user]
+The scrolling chess section is gone. Instead, the knight on the opening board jumps out as you scroll, stands beside each skill in the stack, leaves after the last one and comes back if you scroll up again.
+
 ## 2026-12-20
 
 ### Rug cover intro [user]
