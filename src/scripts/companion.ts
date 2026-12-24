@@ -1,5 +1,6 @@
 // Drives the companion knight from the scroll position; see src/lib/companion.ts
 import { companionPose, type PoseInput } from "../lib/companion";
+import { BOARD_READY, type BoardElement } from "../lib/live-knight";
 
 type Restore = () => void;
 
@@ -8,13 +9,12 @@ const clamp = (value: number, min: number, max: number) =>
 
 export function startCompanion(restores: Restore[], signal: AbortSignal) {
   const knight = document.querySelector<HTMLElement>("[data-companion]");
-  const resident =
-    document.querySelector<SVGGraphicsElement>("[data-resident]");
+  const board = document.querySelector<BoardElement>("[data-knights-tour]");
   const list = document.querySelector<HTMLElement>("[data-stack]");
   const rows = list ? Array.from(list.querySelectorAll("li")) : [];
   const first = rows[0];
   const last = rows[rows.length - 1];
-  if (!knight || !resident || !list || !first || !last) return;
+  if (!knight || !board || !list || !first || !last) return;
 
   // Fixed per layout: where and when the knight stands beside the list
   let stack = { x: 0, y: 0, size: 64 };
@@ -35,8 +35,9 @@ export function startCompanion(restores: Restore[], signal: AbortSignal) {
       y: height / 2,
       size,
     };
-    // It leaves the board almost as soon as scrolling starts
-    const start = height * 0.03;
+    // It leaves as soon as scrolling starts, unless the board is still below
+    // the middle of the screen (phones), where it waits to be seen first
+    const start = Math.max(height * 0.03, centerOf(board!) - height * 0.55);
     const arrive = centerOf(first!) - height / 2;
     jump = {
       start,
@@ -62,16 +63,21 @@ export function startCompanion(restores: Restore[], signal: AbortSignal) {
 
   function render() {
     queued = false;
-    const spot = resident!.getBoundingClientRect();
+    const live = board!.liveKnight;
+    // At the top the board draws its own knight; past that the companion does
+    if (!live || scrollY <= jump.start) {
+      live?.release();
+      knight!.style.visibility = "hidden";
+      previous = scrollY;
+      lean = 0;
+      return;
+    }
+    live.hold();
     const input: PoseInput = {
       scrollY,
       viewportHeight: innerHeight,
-      // The board drifts with the hero, so its spot is read live
-      board: {
-        x: spot.left + spot.width / 2,
-        y: spot.top + spot.height / 2,
-        size: spot.height / 0.82,
-      },
+      // Read live, because the board scrolls and drifts with the hero
+      board: live.spot(),
       stack,
       jump,
       exit,
@@ -104,12 +110,12 @@ export function startCompanion(restores: Restore[], signal: AbortSignal) {
 
   list.classList.add("has-companion");
   measure();
-  resident.style.visibility = "hidden";
   knight.setAttribute("data-on", "");
   render();
 
   addEventListener("scroll", schedule, { passive: true, signal });
   addEventListener("resize", resize, { signal });
+  document.addEventListener(BOARD_READY, resize, { signal });
   // Late layout changes (fonts, images) move the rows
   const observer = new ResizeObserver(resize);
   observer.observe(document.body);
@@ -117,7 +123,7 @@ export function startCompanion(restores: Restore[], signal: AbortSignal) {
   restores.push(() => {
     observer.disconnect();
     list.classList.remove("has-companion");
-    resident.style.visibility = "";
+    board.liveKnight?.release();
     knight.removeAttribute("data-on");
     knight.style.cssText = "";
   });

@@ -1,6 +1,6 @@
 ---
 import { site } from "../../lib/site";
-import Board from "./Board.astro";
+import KnightsTour from "../islands/KnightsTour.astro";
 ---
 
 <section class="hero" id="top">
@@ -36,7 +36,11 @@ import Board from "./Board.astro";
         <i class="crop crop-b"></i>
         <i class="crop crop-c"></i>
         <i class="crop crop-d"></i>
-        <Board />
+        <KnightsTour />
+        <figcaption class="plate-caption">
+          <span data-tour-move>Knight’s tour, move 1 of 64</span>
+          <b data-tour-notation></b>
+        </figcaption>
       </figure>
     </div>
   </div>

@@ -1,0 +1,585 @@
+---
+// Live knight's tour for the hero plate; the figure around it owns the caption
+---
+
+<div data-knights-tour class="knights-tour" aria-hidden="true">
+  <div class="hero-board"></div>
+  <canvas data-board></canvas>
+  <canvas data-live></canvas>
+</div>
+
+<style>
+  .knights-tour {
+    position: relative;
+    aspect-ratio: 1;
+  }
+
+  /* No-JS fallback board, faded out once the canvas takes over */
+  .hero-board {
+    position: absolute;
+    inset: 7.5%;
+    background: repeating-conic-gradient(
+        var(--color-paper-3) 0 25%,
+        transparent 0 50%
+      )
+      0 0 / 25% 25%;
+    border: var(--rule-hair) solid var(--color-rule);
+    transition: opacity var(--dur-long) linear;
+  }
+
+  canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity var(--dur-long) linear;
+  }
+
+  .knights-tour[data-ready] {
+    cursor: crosshair;
+  }
+
+  .knights-tour[data-ready] canvas {
+    opacity: 1;
+  }
+
+  .knights-tour[data-ready] .hero-board {
+    opacity: 0;
+  }
+</style>
+
+<script>
+  import { BOARD_READY, type BoardElement } from "../../lib/live-knight";
+  import {
+    SQUARE_COUNT,
+    fileOf,
+    moveNotation,
+    planTour,
+    rankOf,
+    shortestKnightPath,
+    squareFromScreenCell,
+    toSquare,
+    BOARD_SIZE,
+    type Square,
+  } from "../../lib/knights-tour";
+
+  // One hop every 700ms with an eased arc, per DESIGN.md section 5
+  const TOUR_INTERVAL = 700;
+  const DETOUR_INTERVAL = 380;
+  const HOP_SHARE = 0.8;
+  const DECAY_MS = 6000;
+  const RESTART_DELAY = 2400;
+  const HOVER_DWELL = 140;
+  const MAX_DPR = 1.25;
+  const FRAME_MS = 40;
+  const STATIC_START = toSquare(0, 0);
+
+  // Knight silhouette in a 100 x 100 box, facing left
+  const KNIGHT_PATH = new Path2D(
+    "M20 90 L24 80 C25 64 36 54 44 44 C40 43 36 44 33 47 L26 52 C23 54 20 53 18 51 C16 49 17 46 19 44 L28 30 C31 25 33 21 33 17 L39 22 C42 19 46 17 50 17 L52 8 L60 16 C74 22 82 38 82 58 C82 70 80 80 80 90 Z"
+  );
+
+  interface Hop {
+    from: Square;
+    to: Square;
+    start: number;
+    duration: number;
+  }
+
+  interface TrailSegment {
+    from: Square;
+    to: Square;
+    at: number;
+  }
+
+  interface Layout {
+    cell: number;
+    x0: number;
+    y0: number;
+  }
+
+  const root = document.querySelector<HTMLElement>("[data-knights-tour]");
+  const boardCanvas = root?.querySelector<HTMLCanvasElement>("[data-board]");
+  const canvas = root?.querySelector<HTMLCanvasElement>("[data-live]");
+  const host = root?.closest("figure");
+  const moveEl = host?.querySelector<HTMLElement>("[data-tour-move]");
+  const noteEl = host?.querySelector<HTMLElement>("[data-tour-notation]");
+  const context = canvas?.getContext("2d");
+
+  if (root && boardCanvas && canvas && host && moveEl && noteEl && context) {
+    // Wait for the page to settle so the first paint and input stay free
+    const begin = () =>
+      start(root, boardCanvas, canvas, host, moveEl, noteEl, context);
+    const idle = () =>
+      "requestIdleCallback" in window
+        ? requestIdleCallback(begin, { timeout: 1500 })
+        : setTimeout(begin, 200);
+    if (document.readyState === "complete") idle();
+    else addEventListener("load", idle, { once: true });
+  }
+
+  function start(
+    rootEl: HTMLElement,
+    layer: HTMLCanvasElement,
+    canvasEl: HTMLCanvasElement,
+    hostEl: HTMLElement,
+    moveEl: HTMLElement,
+    noteEl: HTMLElement,
+    ctx: CanvasRenderingContext2D
+  ) {
+    const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+    const visitedAt = new Array<number>(SQUARE_COUNT).fill(-Infinity);
+    const trail: TrailSegment[] = [];
+
+    const colors = readColors();
+    let layout: Layout = { cell: 0, x0: 0, y0: 0 };
+    let width = 0;
+    let height = 0;
+    let dpr = 1;
+
+    let plan: Square[] = [];
+    let planIndex = 0;
+    let detour: Square[] = [];
+    let position: Square = 0;
+    let hop: Hop | null = null;
+    let nextHopAt = 0;
+    let bornAt = 0;
+    let finishedAt: number | null = null;
+    // Set while the companion knight is away from the board
+    let heldAt: number | null = null;
+
+    let visible = true;
+    let running = false;
+    let frameId = 0;
+    let lastFrameAt = 0;
+
+    let hoverSquare: Square | null = null;
+    let hoverTimer = 0;
+
+    function readColors() {
+      const css = getComputedStyle(document.documentElement);
+      const read = (name: string) => css.getPropertyValue(name).trim();
+      return {
+        dark: read("--color-paper-3"),
+        line: read("--color-rule"),
+        ink: read("--color-ink"),
+        eye: read("--color-paper-hi"),
+        glow: read("--color-accent"),
+        label: read("--color-muted"),
+      };
+    }
+
+    function randomSquare(): Square {
+      return Math.floor(Math.random() * SQUARE_COUNT);
+    }
+
+    function center(square: Square): { x: number; y: number } {
+      const col = fileOf(square);
+      const row = BOARD_SIZE - 1 - rankOf(square);
+      return {
+        x: layout.x0 + (col + 0.5) * layout.cell,
+        y: layout.y0 + (row + 0.5) * layout.cell,
+      };
+    }
+
+    function resize() {
+      width = canvasEl.clientWidth;
+      height = canvasEl.clientHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
+      canvasEl.width = Math.round(width * dpr);
+      canvasEl.height = Math.round(height * dpr);
+
+      // Board centered in the plate with room for the coordinates
+      const size = Math.min(width, height);
+      const margin = size * 0.075;
+      const cell = (size - margin * 2) / BOARD_SIZE;
+      layout = {
+        cell,
+        x0: (width - size) / 2 + margin,
+        y0: (height - size) / 2 + margin,
+      };
+      paintLayer();
+      if (reducedMotion.matches) drawStatic();
+      else if (!running) draw(performance.now());
+    }
+
+    // Board, grid and coordinates never change, so they are painted once
+    function paintLayer() {
+      layer.width = canvasEl.width;
+      layer.height = canvasEl.height;
+      const lc = layer.getContext("2d");
+      if (!lc) return;
+      const { cell, x0, y0 } = layout;
+      const span = cell * BOARD_SIZE;
+
+      lc.setTransform(dpr, 0, 0, dpr, 0, 0);
+      lc.fillStyle = colors.dark;
+      for (let row = 0; row < BOARD_SIZE; row += 1) {
+        for (let col = 0; col < BOARD_SIZE; col += 1) {
+          if ((row + col) % 2 === 1) {
+            lc.fillRect(x0 + col * cell, y0 + row * cell, cell, cell);
+          }
+        }
+      }
+
+      lc.strokeStyle = colors.line;
+      lc.lineWidth = 1;
+      lc.beginPath();
+      for (let i = 0; i <= BOARD_SIZE; i += 1) {
+        const offset = Math.round(i * cell) + 0.5;
+        lc.moveTo(x0 + offset, y0);
+        lc.lineTo(x0 + offset, y0 + span);
+        lc.moveTo(x0, y0 + offset);
+        lc.lineTo(x0 + span, y0 + offset);
+      }
+      lc.stroke();
+
+      lc.fillStyle = colors.label;
+      lc.font = `${Math.max(10, cell * 0.2)}px "Geist Variable", system-ui, sans-serif`;
+      lc.textAlign = "center";
+      lc.textBaseline = "middle";
+      for (let i = 0; i < BOARD_SIZE; i += 1) {
+        lc.fillText(
+          "abcdefgh"[i] ?? "",
+          x0 + (i + 0.5) * cell,
+          y0 + span + cell * 0.34
+        );
+        lc.fillText(
+          String(BOARD_SIZE - i),
+          x0 - cell * 0.34,
+          y0 + (i + 0.5) * cell
+        );
+      }
+    }
+
+    function setCaption(count: number, square: Square) {
+      moveEl.textContent = `Knight’s tour, move ${count} of ${SQUARE_COUNT}`;
+      noteEl.textContent = moveNotation(square);
+    }
+
+    function beginTour(startSquare: Square, now: number) {
+      plan = planTour(startSquare);
+      planIndex = 0;
+      detour = [];
+      position = startSquare;
+      hop = null;
+      finishedAt = null;
+      bornAt = now;
+      nextHopAt = now + 500;
+      visitedAt[startSquare] = now;
+      setCaption(1, startSquare);
+    }
+
+    function land(done: Hop, now: number) {
+      position = done.to;
+      hop = null;
+      visitedAt[done.to] = now;
+      trail.push({ from: done.from, to: done.to, at: now });
+    }
+
+    function startNextHop(now: number) {
+      let target: Square | undefined;
+      let interval = TOUR_INTERVAL;
+
+      if (detour.length > 0) {
+        target = detour.shift();
+        interval = DETOUR_INTERVAL;
+      } else if (planIndex < plan.length - 1) {
+        planIndex += 1;
+        target = plan[planIndex];
+      }
+
+      if (target === undefined) {
+        if (finishedAt === null) {
+          finishedAt = now;
+          nextHopAt = now + RESTART_DELAY;
+        } else {
+          beginTour(randomSquare(), now);
+        }
+        return;
+      }
+
+      hop = {
+        from: position,
+        to: target,
+        start: now,
+        duration: interval * HOP_SHARE,
+      };
+      nextHopAt = now + interval;
+      setCaption(planIndex + 1, target);
+    }
+
+    function update(now: number) {
+      if (hop && now >= hop.start + hop.duration) land(hop, now);
+      if (!hop && now >= nextHopAt) startNextHop(now);
+
+      while (trail.length > 0 && now - (trail[0]?.at ?? now) > DECAY_MS) {
+        trail.shift();
+      }
+    }
+
+    function redirect(target: Square, now: number) {
+      if (heldAt !== null) return;
+      const from = hop ? hop.to : position;
+      if (target === from && detour.length === 0) return;
+
+      // The tour restarts from the clicked square so it can always finish
+      detour = shortestKnightPath(from, target).slice(1);
+      plan = planTour(target);
+      planIndex = 0;
+      finishedAt = null;
+      if (!hop) nextHopAt = Math.min(nextHopAt, now);
+    }
+
+    function fade(at: number, now: number): number {
+      return Math.max(0, 1 - (now - at) / DECAY_MS);
+    }
+
+    function drawVisited(now: number) {
+      ctx.fillStyle = colors.glow;
+      for (let square = 0; square < SQUARE_COUNT; square += 1) {
+        const alpha = 0.35 * fade(visitedAt[square] ?? -Infinity, now);
+        if (alpha <= 0.004) continue;
+        const { x, y } = center(square);
+        ctx.globalAlpha = alpha;
+        ctx.fillRect(
+          x - layout.cell / 2,
+          y - layout.cell / 2,
+          layout.cell,
+          layout.cell
+        );
+      }
+    }
+
+    function drawLine(from: Square, to: Square, alpha: number) {
+      const a = center(from);
+      const b = center(to);
+      ctx.globalAlpha = alpha;
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y);
+      ctx.lineTo(b.x, b.y);
+      ctx.stroke();
+    }
+
+    function drawTrail(now: number) {
+      ctx.strokeStyle = colors.glow;
+      ctx.lineWidth = 1.5;
+      ctx.lineCap = "round";
+      for (const segment of trail) {
+        drawLine(segment.from, segment.to, 0.5 * fade(segment.at, now));
+      }
+      if (hop) {
+        const a = center(hop.from);
+        const ground = pose(heldAt ?? now);
+        ctx.globalAlpha = 0.5;
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(ground.x, ground.y);
+        ctx.stroke();
+      }
+    }
+
+    // Ground position and arc lift of the knight, eased while a hop is active
+    function pose(now: number) {
+      const rest = center(position);
+      if (!hop) return { x: rest.x, y: rest.y, lift: 0, scale: 1 };
+
+      const t = Math.min(1, (now - hop.start) / hop.duration);
+      const eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      const a = center(hop.from);
+      const b = center(hop.to);
+      const arc = Math.sin(Math.PI * t);
+      return {
+        x: a.x + (b.x - a.x) * eased,
+        y: a.y + (b.y - a.y) * eased,
+        lift: arc * layout.cell * 0.3,
+        scale: 1 + 0.12 * arc,
+      };
+    }
+
+    function drawKnight(now: number) {
+      const { x, y, lift, scale } = pose(now);
+
+      let alpha = Math.min(1, (now - bornAt) / 400);
+      if (finishedAt !== null) {
+        alpha = Math.max(0, 1 - (now - finishedAt) / RESTART_DELAY);
+      }
+
+      const size = layout.cell * 0.6 * scale;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.translate(x - size / 2, y - lift - size / 2);
+      ctx.scale(size / 100, size / 100);
+      ctx.fillStyle = colors.ink;
+      ctx.fill(KNIGHT_PATH);
+      ctx.fillStyle = colors.eye;
+      ctx.beginPath();
+      ctx.arc(47, 32, 2.4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function paintBoard() {
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvasEl.width, canvasEl.height);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function draw(now: number) {
+      paintBoard();
+      drawVisited(now);
+      drawTrail(now);
+      if (heldAt === null) drawKnight(now);
+      ctx.globalAlpha = 1;
+    }
+
+    // One calm frame: the finished tour as faint squares, the knight on its last
+    function drawStatic() {
+      paintBoard();
+      const path = planTour(STATIC_START);
+      ctx.fillStyle = colors.glow;
+      ctx.globalAlpha = 0.14;
+      for (const square of path) {
+        const { x, y } = center(square);
+        ctx.fillRect(
+          x - layout.cell / 2,
+          y - layout.cell / 2,
+          layout.cell,
+          layout.cell
+        );
+      }
+      ctx.globalAlpha = 1;
+      position = path[path.length - 1] ?? STATIC_START;
+      hop = null;
+      bornAt = -Infinity;
+      finishedAt = null;
+      drawKnight(performance.now());
+      setCaption(path.length, position);
+    }
+
+    function frame(now: number) {
+      if (!running) return;
+      // Skip the gap left by a hidden tab so hops do not stack up
+      if (now - lastFrameAt < FRAME_MS) {
+        frameId = requestAnimationFrame(frame);
+        return;
+      }
+      if (heldAt === null && lastFrameAt && now - lastFrameAt > 1000) {
+        if (hop) land(hop, now);
+        nextHopAt = now + 300;
+      }
+      lastFrameAt = now;
+      if (heldAt === null) update(now);
+      draw(now);
+      frameId = requestAnimationFrame(frame);
+    }
+
+    function sync() {
+      const shouldRun = visible && !document.hidden && !reducedMotion.matches;
+      if (shouldRun && !running) {
+        running = true;
+        lastFrameAt = 0;
+        frameId = requestAnimationFrame(frame);
+      } else if (!shouldRun && running) {
+        running = false;
+        cancelAnimationFrame(frameId);
+      }
+    }
+
+    function squareAt(event: PointerEvent): Square | null {
+      const rect = canvasEl.getBoundingClientRect();
+      const col = Math.floor(
+        (event.clientX - rect.left - layout.x0) / layout.cell
+      );
+      const row = Math.floor(
+        (event.clientY - rect.top - layout.y0) / layout.cell
+      );
+      return squareFromScreenCell(col, row);
+    }
+
+    hostEl.addEventListener("pointermove", (event) => {
+      if (event.pointerType !== "mouse" || reducedMotion.matches) return;
+      const square = squareAt(event);
+      if (square === hoverSquare) return;
+      hoverSquare = square;
+      clearTimeout(hoverTimer);
+      if (square === null) return;
+      hoverTimer = window.setTimeout(
+        () => redirect(square, performance.now()),
+        HOVER_DWELL
+      );
+    });
+
+    hostEl.addEventListener("pointerleave", () => {
+      hoverSquare = null;
+      clearTimeout(hoverTimer);
+    });
+
+    hostEl.addEventListener("pointerdown", (event) => {
+      if (event.pointerType === "mouse" || reducedMotion.matches) return;
+      const square = squareAt(event);
+      if (square !== null) redirect(square, performance.now());
+    });
+
+    new ResizeObserver(resize).observe(canvasEl);
+
+    new IntersectionObserver((entries) => {
+      visible = entries.some((entry) => entry.isIntersecting);
+      sync();
+    }).observe(hostEl);
+
+    document.addEventListener("visibilitychange", sync);
+
+    reducedMotion.addEventListener("change", () => {
+      if (reducedMotion.matches) {
+        sync();
+        drawStatic();
+      } else {
+        beginTour(randomSquare(), performance.now());
+        sync();
+      }
+    });
+
+    rootEl.dataset.ready = "";
+    resize();
+    if (reducedMotion.matches) {
+      drawStatic();
+    } else {
+      beginTour(randomSquare(), performance.now());
+      sync();
+    }
+
+    (rootEl as BoardElement).liveKnight = {
+      spot() {
+        const { x, y, lift, scale } = pose(heldAt ?? performance.now());
+        const box = canvasEl.getBoundingClientRect();
+        return {
+          x: box.left + x,
+          y: box.top + y - lift,
+          size: layout.cell * 0.6 * scale,
+        };
+      },
+      hold() {
+        if (heldAt !== null) return;
+        heldAt = performance.now();
+        clearTimeout(hoverTimer);
+        draw(heldAt);
+      },
+      release() {
+        if (heldAt === null) return;
+        const now = performance.now();
+        // Shift every timer by the time spent away, so the hop carries on
+        const away = now - heldAt;
+        if (hop) hop.start += away;
+        nextHopAt += away;
+        bornAt += away;
+        if (finishedAt !== null) finishedAt += away;
+        heldAt = null;
+        lastFrameAt = 0;
+        draw(now);
+      },
+    };
+    document.dispatchEvent(new Event(BOARD_READY));
+  }
+</script>

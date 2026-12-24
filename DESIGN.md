@@ -33,7 +33,7 @@ The accent never fills more than about 5% of the first screen (Hallmark gate 23)
 
 ## 4. Sections (home)
 
-1. **Hero:** "Harsh Singh", "Full stack Android developer.", Email me and GitHub, a static board with the finished tour traced on it and the knight at rest.
+1. **Hero:** "Harsh Singh", "Full stack Android developer.", Email me and GitHub, a live steerable knight's tour.
 2. **Ticker:** the skills on a dark band, skewed by scroll velocity.
 3. **Stack:** one list of skills in large serif; the row at the viewport center lights up.
 4. **Contact:** "Say hello." on the night band, the email, three actions.
@@ -42,11 +42,11 @@ The accent never fills more than about 5% of the first screen (Hallmark gate 23)
 
 - **Rug cover (ADR-029):** the first visit in a tab opens with two woven panels, a chessboard border and a knight medallion split across the seam. They hold, ease apart a sliver, then slide to the sides. Only `transform` moves. Any click, key, wheel or touch skips it; it never shows with reduced motion or scripting off, nor twice in one tab session. `?cover` forces it.
 - **First screen (when there is no cover):** CSS only (name rises out of a mask, guides draw, plate fades in). Nothing waits on JavaScript.
-- **Companion knight (ADR-030):** on scroll it jumps off the hero board in an arc, stands in the list's gutter beside each Stack row, rides away and fades after the last one, and retraces the path on the way back up. Position is a pure function of scroll (`src/lib/companion.ts`); one element moves by `transform` and `opacity` only.
+- **Companion knight (ADR-030):** on scroll the hero board's knight jumps out from its current spot in an arc (the board freezes its tour and hides its own knight), stands in the list's gutter beside each Stack row, rides away and fades after the last one, and lands back on the board on the way up, where the tour resumes. Position is a pure function of scroll (`src/lib/companion.ts`); one element moves by `transform` and `opacity` only.
 - **After first input or 4 s:** `src/scripts/motion.ts` loads GSAP (ScrollTrigger, SplitText) and Lenis for smooth scrolling.
 - **Always-on, tiny:** `src/scripts/boot.ts` adds the registration-mark cursor, the dot paper that swells near the pointer, the header that hides on scroll down, and the progress line.
 - Transform and opacity only; no layout animation. Pointer effects only on fine pointers.
-- **Reduced motion:** no Lenis, no ScrollTrigger, no cursor, no dot field. The knight stays on its board and the ticker wraps. Changing the preference during a visit stops the effects and restores these states.
+- **Reduced motion:** no Lenis, no ScrollTrigger, no cursor, no dot field. The board is one still frame, no companion appears, and the ticker wraps. Changing the preference during a visit stops the effects and restores these states.
 - **Scripting off:** every section shows its finished state.
 - Vanta and Three.js are declined (ADR-024).
 

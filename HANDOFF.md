@@ -12,7 +12,7 @@
 | Scaffold | Merged into `dev` (PR #1) |
 | Pages | `/` (cover intro, hero, ticker, stack with companion knight, contact), `/404` (stalemate), `robots.txt`, sitemap |
 | Tokens, fonts, layout | Tokens in `src/styles/tokens.css`; the layout loads Hedvig Letters Serif and Geist; Geist Mono and Newsreader are installed but not loaded (Newsreader waits for the blog) |
-| Knight | Static hero board (`src/components/home/Board.astro`) plus a companion that follows the scroll (`src/lib/companion.ts`, 7 tests; `src/scripts/companion.ts`), on `feat/tour-replacement` (ADR-030). Tour logic in `src/lib/knights-tour.ts` still draws the board; its path-finding helpers are now unused |
+| Knight | Live hero board (`src/components/islands/KnightsTour.astro`) whose knight jumps out to follow the scroll (`src/lib/companion.ts`, 7 tests; `src/scripts/companion.ts`; hand-over in `src/lib/live-knight.ts`), on `feat/tour-replacement` (ADR-030) |
 | Cover intro | Rug cover on `feat/tear-intro`, PR #5 (ADR-029), replacing the torn cover: `src/components/home/Cover.astro` and the tiled weave in `src/assets/rug-weave.webp`. Two panels that only move with `transform` |
 | Blog, projects, about | Not started (nav list in `src/lib/site.ts` is empty until pages exist) |
 | Deploy | Developer sets `SITE_URL` as a Workers Builds build variable (not a runtime variable; static-asset Workers have none) |
@@ -25,14 +25,13 @@ Nothing blocks development. Decisions pending: OQ-9 (comments/analytics, default
 
 1. Open the PR for `feat/tour-replacement` into `dev`, then run PageSpeed Insights on the preview deploy: the lab numbers below came from a sandbox with no GPU.
 2. Check on real devices: the knight's jump and follow on a trackpad and a phone, and tapping to skip the cover.
-3. Delete the unused path-finding helpers in `src/lib/knights-tour.ts` (`shortestKnightPath`, `squareFromScreenCell`) unless an interactive board is wanted later.
-4. Then `feat/projects`, `feat/blog`, `feat/about`. One real project write-up will do more for visitors than any visual change.
+3. Then `feat/projects`, `feat/blog`, `feat/about`. One real project write-up will do more for visitors than any visual change.
 
 ## 4. Session Log
 
 ### Session 10 — 2026-12-23
-- Removed the pinned Tour and the canvas hero board; added the companion knight (ADR-030) on `feat/tour-replacement`, branched from `dev`.
-- Verified in the sandbox: `check`, `lint`, `format:check`, `test` (29 pass), `build`; a full scroll down and back on desktop and a 390px phone, plus reduced motion and scripting off. Lighthouse mobile in a GPU-less lab: 70 to 71, TBT 2.2 to 3.1 s; JS 57.2 KB gzipped. Not verified: a real GPU, real touch.
+- Removed the pinned Tour and added the companion knight, which jumps out of the live hero board (ADR-030), on `feat/tour-replacement`, branched from `dev`.
+- Verified in the sandbox: `check`, `lint`, `format:check`, `test` (29 pass), `build`; a full scroll down and back on desktop and a 390px phone, plus reduced motion and scripting off. Lab performance was measured before the live board was restored and needs re-measuring on a real device. Not verified: a real GPU, real touch.
 
 ### Session 9 — 2026-12-21
 - Replaced the torn cover with a rug cover that opens from side to side (ADR-029) on `feat/tear-intro`: a tiled 16 KB wool weave, a chessboard border, a split knight medallion, a stitched seam and fringe.
@@ -44,7 +43,7 @@ Nothing blocks development. Decisions pending: OQ-9 (comments/analytics, default
 
 ## 5. Deviations & Notes
 
-- The companion knight needs motion: with reduced motion or scripting off it stays on the hero board (ADR-030).
+- The companion knight needs motion: with reduced motion or scripting off the board is a still frame and no companion appears (ADR-030).
 - The Stack rows keep a gutter for the knight (`has-companion`) so it never covers a name.
 - Vanta.js was declined (ADR-024); the dot paper that swells near the pointer replaces it.
 - Smooth scrolling and scroll effects wait for the first input or 4 s, to keep the page interactive early.
