@@ -5,11 +5,15 @@ import { stackGroups } from "../../lib/site";
 <section class="stack" id="stack">
   <div class="container-wide">
     <h2 data-split>The stack</h2>
-    <ul data-stack>
+    <ul class="groups" data-stack>
       {stackGroups.map(({ name, items }) => (
-        <li>
+        <li class="group">
           <h3>{name}</h3>
-          <p>{items.join(" / ")}</p>
+          <ul class="items">
+            {items.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
         </li>
       ))}
     </ul>
@@ -30,54 +34,75 @@ import { stackGroups } from "../../lib/site";
     margin: 0;
     padding: 0;
     list-style: none;
-    border-bottom: var(--rule-hair) solid var(--color-rule);
   }
 
-  li {
+  /* A printed sheet keeps the backdrop from running through the text */
+  .groups {
+    border: var(--rule-hair) solid var(--color-rule);
+    background: color-mix(in oklab, var(--color-paper-hi) 92%, transparent);
+    box-shadow: var(--shadow-sheet);
+    overflow: clip;
+  }
+
+  .group {
     --shift: clamp(2.25rem, 5vw, 4.5rem);
-    position: relative;
-    padding-block: var(--space-md);
-    border-top: var(--rule-hair) solid var(--color-rule);
+    display: grid;
+    gap: var(--space-md);
+    padding: var(--space-lg);
     transition:
       color var(--dur-long) var(--ease-out),
-      transform var(--dur-long) var(--ease-out);
+      background-color var(--dur-long) var(--ease-out);
   }
 
-  /* The rows dim only when the script can light them up again */
-  ul:global(.is-live) li {
-    color: var(--color-muted);
-  }
-
-  ul:global(.is-live) li:global(.is-active) {
-    color: var(--color-ink);
-    transform: translateX(var(--shift));
-  }
-
-  /* With the companion knight, rows keep a gutter so it never covers a name */
-  ul:global(.has-companion) li {
-    padding-left: var(--shift);
-  }
-
-  ul:global(.has-companion) li:global(.is-active) {
-    transform: translateX(var(--space-xs));
+  .group + .group {
+    border-top: var(--rule-hair) solid var(--color-rule);
   }
 
   h3 {
-    font-family: var(--font-body, sans-serif);
-    letter-spacing: normal;
-    font-size: var(--text-sm);
-    font-weight: 400;
-  }
-
-  li p {
-    margin: 0;
     font-family: var(--font-display);
-    font-size: clamp(1.5rem, 3.2vw, 2.75rem);
-    line-height: 1.25;
+    font-size: var(--text-xl);
     letter-spacing: var(--tracking-display);
+    line-height: 1.2;
   }
 
-  li:hover {
+  .items {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.5rem), 1fr));
+    gap: var(--space-xs) var(--space-md);
+    font-size: var(--text-md);
+    line-height: 1.4;
+  }
+
+  /* The rows dim only when the script can light them up again */
+  .groups:global(.is-live) .group {
+    color: var(--color-muted);
+  }
+
+  .groups:global(.is-live) .group:global(.is-active) {
+    color: var(--color-ink);
+    background-color: var(--color-paper-hi);
+  }
+
+  .groups:global(.is-live) .group:global(.is-active) h3 {
     color: var(--color-accent-text);
+  }
+
+  /* With the companion knight, rows keep a gutter so it never covers a name */
+  .groups:global(.has-companion) .group {
+    padding-left: var(--shift);
+  }
+
+  @media (min-width: 56rem) {
+    .group {
+      grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+      align-items: start;
+      padding-block: var(--space-xl);
+    }
+
+    .items {
+      grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+      padding-top: 0.25rem;
+      font-size: 1.125rem;
+    }
   }
 </style>
