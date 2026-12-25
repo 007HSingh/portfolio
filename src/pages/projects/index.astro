@@ -1,0 +1,66 @@
+---
+import ProjectList from "../../components/ProjectList.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { getProjects } from "../../lib/projects";
+
+const projects = await getProjects();
+const tags = [...new Set(projects.flatMap(({ data }) => data.stack))].sort();
+---
+
+<BaseLayout title="Projects" description="Projects by Harsh Singh.">
+  <div class="container-wide page">
+    <h1>Projects</h1>
+    <!-- Hidden without scripting, where every project stays listed -->
+    <div class="filters" role="group" aria-label="Filter by technology">
+      <button type="button" class="btn" data-tag="" aria-pressed="true">
+        All
+      </button>
+      {tags.map((tag) => (
+        <button type="button" class="btn" data-tag={tag} aria-pressed="false">
+          {tag}
+        </button>
+      ))}
+    </div>
+    <ProjectList projects={projects} />
+  </div>
+</BaseLayout>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>("[data-tag]");
+  const items = document.querySelectorAll<HTMLElement>("[data-tags]");
+
+  buttons.forEach((button) => {
+    button.addEventListener("click", () => {
+      const tag = button.dataset.tag ?? "";
+      buttons.forEach((other) => {
+        other.setAttribute("aria-pressed", String(other === button));
+      });
+      items.forEach((item) => {
+        item.hidden =
+          tag !== "" && !item.dataset.tags?.split("|").includes(tag);
+      });
+    });
+  });
+</script>
+
+<style>
+  .page {
+    padding-block: calc(4rem + var(--space-2xl)) var(--space-3xl);
+  }
+
+  .filters {
+    display: none;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    margin-block: var(--space-xl);
+  }
+
+  :global(html.js) .filters {
+    display: flex;
+  }
+
+  .filters [aria-pressed="true"] {
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+</style>

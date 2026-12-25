@@ -1,0 +1,32 @@
+---
+title: HoldMeToIt
+summary: A team-built platform that runs study challenges for Discord communities
+stack: [Next.js, TypeScript, Prisma, PostgreSQL]
+role: Built the friends system and 1v1 duels
+repo: https://github.com/lrfs-devs/holdmetoit
+featured: true
+order: 1
+status: in-progress
+---
+
+## Problem
+
+Study challenges on Discord were run by hand: spreadsheets, copied timestamps and weekly totals worked out by a moderator. HoldMeToIt automates the challenge from enrolment to verdict.
+
+## My part
+
+I built the friends system and 1v1 duels, and contribute bug fixes and other features as part of the team. Friends is merged; duels is on its own branch, awaiting merge. Both sit behind feature flags.
+
+- Friend requests, blocking and friends-only profiles
+- Duel invites between friends, where accepting one creates a head-to-head challenge
+- A live scoreboard and settlement for ended duels
+
+## What made it hard
+
+**Two people can act at once.** Both may send a request, or one may cancel while the other accepts. These actions run in serializable transactions, and limits such as pending requests are counted inside them.
+
+**Retrying was subtler than expected.** A conflict can surface on a statement or only at commit, in different error shapes. I moved the retry into a shared helper that recognises them and reads fresh state on each attempt.
+
+**Blocking must not become a loophole.** Each side's block is stored separately, and the cooldown after a decline survives blocking and unblocking.
+
+**Accepting a duel does several things or nothing.** The challenge, both one-person teams and the audit event are created in one transaction. It is refused if the invite expired, the friendship ended or either person has an overlapping challenge. Duels reuse the existing team format instead of adding a second scoring system.

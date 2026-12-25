@@ -1,0 +1,24 @@
+---
+import { getProjects } from "../../lib/projects";
+import ProjectList from "../ProjectList.astro";
+
+const featured = (await getProjects())
+  .filter(({ data }) => data.featured)
+  .slice(0, 3);
+---
+
+<section class="featured container-wide">
+  <h2>Projects</h2>
+  <ProjectList projects={featured} level="h3" />
+</section>
+
+<style>
+  .featured {
+    padding-block: var(--section-gap-s);
+  }
+
+  h2 {
+    margin-bottom: var(--space-xl);
+    font-size: var(--text-display-s);
+  }
+</style>

@@ -27,7 +27,7 @@ const external = [
           </li>
         ))}
         {external.map((item) => (
-          <li>
+          <li class:list={{ wide: item.label !== "GitHub" }}>
             <a href={item.href}>{item.label}</a>
           </li>
         ))}
@@ -116,6 +116,11 @@ const external = [
 
     nav a {
       padding-inline: 0.4rem;
+    }
+
+    /* No room beside the page links; both are also lower on the page */
+    .wide {
+      display: none;
     }
   }
 </style>
