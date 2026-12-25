@@ -1,6 +1,6 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { toolkit } from "../lib/site";
+import { site, toolkit } from "../lib/site";
 ---
 
 <BaseLayout
@@ -8,7 +8,7 @@ import { toolkit } from "../lib/site";
   description="About Harsh Singh, a Computer Science student at IIIT Kalyani."
 >
   <div class="container-wide page">
-    <h1>About</h1>
+    <h1>About {site.name}</h1>
     <div class="intro">
       <p>
         I’m Harsh, a third-year Computer Science student at IIIT Kalyani. I
