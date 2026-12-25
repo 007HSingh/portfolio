@@ -32,6 +32,7 @@ Nothing blocks development. Decisions pending: OQ-9 (comments/analytics, default
 ## 4. Session Log
 
 ### Session 11 — 2026-12-25
+- Added `/about` and grouped the home Stack on `feat/about`; `toolkit` in `src/lib/site.ts` mirrors the GitHub profile README.
 - Raised the project name underline on `fix/title-underline`.
 - Added a `/blog` placeholder and added a hover underline to project names on `feat/blog`.
 - Added `/projects`, both case-study pages and the home list on `feat/projects`.
