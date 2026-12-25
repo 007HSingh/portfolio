@@ -16,7 +16,12 @@ const { projects, level: Heading = "h2" } = Astro.props;
     {projects.map(({ id, data }) => (
       <li data-tags={data.stack.join("|")}>
         <Heading>
-          <a href={`/projects/${id}/`}>{data.title}</a>
+          <a href={`/projects/${id}/`}>
+            <span class="title">{data.title}</span>
+            <span class="arrow" aria-hidden="true">
+              &rarr;
+            </span>
+          </a>
         </Heading>
         <p>{data.summary}</p>
         <p class="stack-line">{data.stack.join(" / ")}</p>
@@ -40,6 +45,7 @@ const { projects, level: Heading = "h2" } = Astro.props;
   }
 
   li {
+    position: relative;
     padding-block: var(--space-lg);
     border-top: var(--rule-hair) solid var(--color-rule);
   }
@@ -47,6 +53,44 @@ const { projects, level: Heading = "h2" } = Astro.props;
   a {
     display: inline-block;
     min-height: 2.75rem;
+  }
+
+  /* Stretch the link so the whole row is clickable */
+  a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  .title {
+    text-decoration: underline var(--color-focus) 0.06em;
+    text-underline-offset: 0.15em;
+  }
+
+  .arrow {
+    margin-left: 0.25em;
+    display: inline-block;
+    color: var(--color-focus);
+  }
+
+  li:hover,
+  li:focus-within {
+    background: var(--color-paper-hi);
+  }
+
+  li:hover .title {
+    text-decoration-thickness: 0.12em;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .arrow {
+      transition: translate 200ms ease;
+    }
+
+    li:hover .arrow,
+    li:focus-within .arrow {
+      translate: 0.25em 0;
+    }
   }
 
   .stack-line {

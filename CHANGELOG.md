@@ -4,6 +4,12 @@ Notable changes, newest first, grouped by ISO date. Tag visitor-visible changes 
 
 ## 2026-12-25
 
+### A blog is on the way [user]
+There is now a Blog page, holding its place until the first post.
+
+### Project names look like links [user]
+Each project now has an underlined name and an arrow, and you can click anywhere on its row.
+
 ### Projects have their own pages [user]
 HoldMeToIt and Suraksha Mitra now have write-ups, listed on the home page and under Projects.
 
