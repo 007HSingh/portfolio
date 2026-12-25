@@ -16,7 +16,7 @@ interface Props {
 }
 
 const { project } = Astro.props;
-const { title, summary, stack, role, repo, demo } = project.data;
+const { title, summary, stack, repo, demo } = project.data;
 const { Content } = await render(project);
 ---
 
@@ -24,10 +24,11 @@ const { Content } = await render(project);
   <article class="container-wide page">
     <h1>{title}</h1>
     <p class="lead">{summary}.</p>
-    <p class="meta">
-      {role && `${role}. `}
-      {stack.join(" / ")}
-    </p>
+    <ul class="stack" aria-label="Tech stack">
+      {stack.map((item) => (
+        <li>{item}</li>
+      ))}
+    </ul>
     <div class="actions">
       {repo && (
         <a class="btn btn-primary" href={repo}>
@@ -44,7 +45,9 @@ const { Content } = await render(project);
       <Content />
     </div>
     <p>
-      <a href="/projects/">All projects</a>
+      <a class="btn btn-primary" href="/projects/">
+        All projects
+      </a>
     </p>
   </article>
 </BaseLayout>
@@ -54,8 +57,20 @@ const { Content } = await render(project);
     padding-block: calc(4rem + var(--space-2xl)) var(--space-3xl);
   }
 
-  .meta {
-    color: var(--color-muted);
+  .stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    margin: var(--space-md) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .stack li {
+    padding: 0.25em 0.8em;
+    border: var(--rule-hair) solid var(--color-rule);
+    border-radius: 999px;
+    background: var(--color-paper-hi);
     font-size: var(--text-sm);
   }
 
