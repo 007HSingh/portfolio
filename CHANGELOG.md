@@ -4,6 +4,9 @@ Notable changes, newest first, grouped by ISO date. Tag visitor-visible changes 
 
 ## 2026-12-25
 
+### The page holds still while it loads [user]
+On wide screens, the stack list no longer jumps up just after the page opens.
+
 ### A board that goes on forever [user]
 The home page now has a 3D chessboard floor gliding slowly behind it.
 
