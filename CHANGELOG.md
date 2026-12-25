@@ -2,6 +2,11 @@
 
 Notable changes, newest first, grouped by ISO date. Tag visitor-visible changes `[user]`; leave tooling/infrastructure untagged.
 
+## 2026-12-25
+
+### A board that goes on forever [user]
+The home page now has a 3D chessboard floor gliding slowly behind it.
+
 ## 2026-12-23
 
 ### The knight comes with you [user]

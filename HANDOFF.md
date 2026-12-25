@@ -1,7 +1,7 @@
 # HANDOFF.md — Operational Relay (Living Document)
 
 > **Project:** Portfolio + blog
-> **Last Updated:** 2026-12-23 (Session 10)
+> **Last Updated:** 2026-12-25 (Session 11)
 > **Governance:** pruned every session per AGENTS.md §8. Keep only the last 3 sessions in detail.
 
 ## 1. Current State
@@ -23,11 +23,15 @@ Nothing blocks development. Decisions pending: OQ-9 (comments/analytics, default
 
 ## 3. NEXT STEP
 
-1. Open the PR for `feat/tour-replacement` into `dev`, then run PageSpeed Insights on the preview deploy: the lab numbers below came from a sandbox with no GPU.
-2. Check on real devices: the knight's jump and follow on a trackpad and a phone, and tapping to skip the cover.
+1. Merge the PR for `feat/board-backdrop` into `dev`, then run PageSpeed Insights on the preview deploy: the lab numbers below came from a sandbox with no GPU.
+2. Check on real devices: the board backdrop's animation smoothness and horizon fade on a real GPU, the knight's jump and follow on a trackpad and a phone, and tapping to skip the cover.
 3. Then `feat/projects`, `feat/blog`, `feat/about`. One real project write-up will do more for visitors than any visual change.
 
 ## 4. Session Log
+
+### Session 11 — 2026-12-25
+- Added the 3D chessboard backdrop (ADR-031) on `feat/board-backdrop`: `src/components/home/BoardBackdrop.astro`, CSS only.
+- Verified in the sandbox: `check`, `lint`, `format:check`, `test`, `build`; desktop and 390px screenshots, motion running, no sideways overflow. Lighthouse mobile in a GPU-less lab went from 71-74 to 66-69. Not verified: a real GPU.
 
 ### Session 10 — 2026-12-23
 - Removed the pinned Tour and added the companion knight, which jumps out of the live hero board (ADR-030), on `feat/tour-replacement`, branched from `dev`.
@@ -36,10 +40,6 @@ Nothing blocks development. Decisions pending: OQ-9 (comments/analytics, default
 ### Session 9 — 2026-12-21
 - Replaced the torn cover with a rug cover that opens from side to side (ADR-029) on `feat/tear-intro`: a tiled 16 KB wool weave, a chessboard border, a split knight medallion, a stitched seam and fringe.
 - Verified in the sandbox: `check`, `lint`, `format:check`, `test`, `build`; the opening at exact times on desktop and a 390px phone. In a GPU-less Lighthouse lab the rug cover is heavier than the torn one (mean TBT about 3.6 s against about 1.9 s; 1.2 s with no cover), so the cost is the two large layers and not the texture. Not verified: a real GPU, real touch.
-
-### Session 8 — 2026-12-20
-- Added the torn cover intro on `feat/tear-intro` (ADR-028), branched from `feat/studio-redesign`. First built with an animated `clip-path` hole, which looked right but repainted the screen every frame (lab TBT 6.9 s); rebuilt as six pre-cut pieces that only move with `transform`, each in its own tight box.
-- Verified in the sandbox: `check`, `lint`, `format:check`, `test` (27 pass), `build`; Hallmark sloplint clean; the tear at exact times on desktop and a 390px phone; once per session, click to skip, reduced motion and scripting off. Lighthouse mobile in a GPU-less lab: about 70 to 76 with the cover (TBT 1.2 to 2.6 s across runs) against 81 without it. Not verified: a real GPU, real touch.
 
 ## 5. Deviations & Notes
 

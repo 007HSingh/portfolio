@@ -1,0 +1,79 @@
+---
+// A chessboard floor in perspective, gliding toward the viewer behind the page
+---
+
+<div class="backdrop" aria-hidden="true">
+  <div class="floor">
+    <div class="tiles"></div>
+  </div>
+  <div class="haze"></div>
+</div>
+
+<style>
+  /* Sits under the paper dots, so sections without a fill show it */
+  .backdrop {
+    --tile: 90px;
+    position: fixed;
+    inset: 0;
+    z-index: -3;
+    overflow: hidden;
+    pointer-events: none;
+    perspective: 640px;
+    perspective-origin: 50% 30%;
+  }
+
+  /* The horizon is the top edge; the plane is wide enough to fill it at depth */
+  .floor {
+    position: absolute;
+    top: 30%;
+    right: -80%;
+    left: -80%;
+    height: 140%;
+    overflow: hidden;
+    transform: rotateX(66deg);
+    transform-origin: 50% 0;
+  }
+
+  /* One period of the pattern is two tiles, so the loop has no seam */
+  .tiles {
+    position: absolute;
+    inset: calc(var(--tile) * -2) 0 0;
+    background: repeating-conic-gradient(
+        var(--color-paper-3) 0 25%,
+        transparent 0 50%
+      )
+      50% 0 / calc(var(--tile) * 2) calc(var(--tile) * 2);
+    animation: glide 7s linear infinite;
+    will-change: transform;
+  }
+
+  /* Distant squares melt into the paper before they can shimmer */
+  .haze {
+    position: absolute;
+    inset: 30% 0 0;
+    background: linear-gradient(
+      to bottom,
+      var(--color-paper) 0%,
+      color-mix(in oklab, var(--color-paper) 70%, transparent) 28%,
+      transparent 75%
+    );
+  }
+
+  @keyframes glide {
+    to {
+      transform: translateY(calc(var(--tile) * 2));
+    }
+  }
+
+  @media (max-width: 40rem) {
+    .backdrop {
+      --tile: 64px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tiles {
+      animation: none;
+    }
+  }
+</style>
