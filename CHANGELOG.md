@@ -7,8 +7,8 @@ Notable changes, newest first, grouped by ISO date. Tag visitor-visible changes 
 ### A blog is on the way [user]
 There is now a Blog page, holding its place until the first post.
 
-### Project names look like links [user]
-Each project now has an underlined name and an arrow, and you can click anywhere on its row.
+### Project names respond to the pointer [user]
+Hovering over a project name now draws an underline beneath it.
 
 ### Projects have their own pages [user]
 HoldMeToIt and Suraksha Mitra now have write-ups, listed on the home page and under Projects.

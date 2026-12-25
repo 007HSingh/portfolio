@@ -32,7 +32,7 @@ Nothing blocks development. Decisions pending: OQ-9 (comments/analytics, default
 ## 4. Session Log
 
 ### Session 11 — 2026-12-25
-- Added a `/blog` placeholder and made project rows visibly clickable on `feat/blog`.
+- Added a `/blog` placeholder and added a hover underline to project names on `feat/blog`.
 - Added `/projects`, both case-study pages and the home list on `feat/projects`.
 - Fixed a desktop layout shift on `fix/stack-layout-shift`: the `js` class is now set in the head, so the ticker never paints wrapped.
 - Added the 3D chessboard backdrop (ADR-031) on `feat/board-backdrop`: `src/components/home/BoardBackdrop.astro`, CSS only.
