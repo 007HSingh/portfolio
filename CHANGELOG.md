@@ -4,6 +4,9 @@ Notable changes, newest first, grouped by ISO date. Tag visitor-visible changes 
 
 ## 2026-12-25
 
+### About, and a fuller stack [user]
+There is now an About page, and the stack on the home page lists more languages and tools, grouped by kind.
+
 ### A tidier underline [user]
 The underline on project names no longer touches the description below.
 

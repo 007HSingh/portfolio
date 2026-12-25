@@ -35,7 +35,7 @@ const external = [
     <nav aria-label="Contact">
       <ul>
         {external.map((item) => (
-          <li class:list={{ wide: item.label !== "GitHub" }}>
+          <li class="wide">
             <a href={item.href}>{item.label}</a>
           </li>
         ))}
@@ -136,7 +136,7 @@ const external = [
       padding-inline: 0.4rem;
     }
 
-    /* No room beside the page links; both are also lower on the page */
+    /* No room beside the page links; all are also lower on the page */
     .wide {
       display: none;
     }

@@ -171,7 +171,7 @@ function stackFocus(restores: Restore[]) {
       .querySelectorAll(".is-active")
       .forEach((row) => row.classList.remove("is-active"));
   });
-  list.querySelectorAll("li").forEach((row) => {
+  list.querySelectorAll(":scope > li").forEach((row) => {
     ScrollTrigger.create({
       trigger: row,
       start: "top 50%",

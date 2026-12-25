@@ -16,7 +16,7 @@
 | Cover intro | Rug cover on `feat/tear-intro`, PR #5 (ADR-029), replacing the torn cover: `src/components/home/Cover.astro` and the tiled weave in `src/assets/rug-weave.webp`. Two panels that only move with `transform` |
 | Projects | `/projects` and two case studies on `feat/projects` |
 | Blog | Placeholder page at `/blog` |
-| About | Not started |
+| About | `/about` and the grouped home Stack on `feat/about`, in review |
 | Deploy | Developer sets `SITE_URL` as a Workers Builds build variable (not a runtime variable; static-asset Workers have none) |
 
 ## 2. Blocked On Developer
@@ -27,11 +27,13 @@ Nothing blocks development. Decisions pending: OQ-9 (comments/analytics, default
 
 1. Merge `fix/stack-layout-shift`, then re-run PageSpeed Insights on desktop. Last production run (2026-12-25): mobile 100, desktop 94 with CLS 0.144, which this fix addresses.
 2. Check on real devices: the board backdrop's animation smoothness and horizon fade, the knight's jump and follow on a trackpad and a phone, and tapping to skip the cover.
-3. Review the `feat/projects` wording; update the HoldMeToIt page once duels merges upstream. Then `feat/about`. `/blog` is a placeholder until there is a first post. One real project write-up will do more for visitors than any visual change.
+3. Review the `feat/projects` wording; update the HoldMeToIt page once duels merges upstream. Then merge `feat/about`. `/blog` is a placeholder until there is a first post. One real project write-up will do more for visitors than any visual change.
 
 ## 4. Session Log
 
 ### Session 11 — 2026-12-25
+- Redesigned the Stack as a grouped sheet; the knight and focus effect follow only the group rows.
+- Added `/about` and grouped the home Stack on `feat/about`; `toolkit` in `src/lib/site.ts` mirrors the GitHub profile README.
 - Raised the project name underline on `fix/title-underline`.
 - Added a `/blog` placeholder and added a hover underline to project names on `feat/blog`.
 - Added `/projects`, both case-study pages and the home list on `feat/projects`.

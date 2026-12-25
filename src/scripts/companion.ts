@@ -11,7 +11,7 @@ export function startCompanion(restores: Restore[], signal: AbortSignal) {
   const knight = document.querySelector<HTMLElement>("[data-companion]");
   const board = document.querySelector<BoardElement>("[data-knights-tour]");
   const list = document.querySelector<HTMLElement>("[data-stack]");
-  const rows = list ? Array.from(list.querySelectorAll("li")) : [];
+  const rows = list ? Array.from(list.querySelectorAll(":scope > li")) : [];
   const first = rows[0];
   const last = rows[rows.length - 1];
   if (!knight || !board || !list || !first || !last) return;

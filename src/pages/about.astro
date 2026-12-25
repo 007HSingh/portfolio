@@ -1,0 +1,102 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { site, toolkit } from "../lib/site";
+---
+
+<BaseLayout
+  title="About"
+  description="About Harsh Singh, a Computer Science student at IIIT Kalyani."
+>
+  <div class="container-wide page">
+    <h1>About {site.name}</h1>
+    <div class="intro">
+      <p>
+        I’m Harsh, a third-year Computer Science student at IIIT Kalyani. I
+        enjoy building and tinkering with things, and I specialise in Android
+        apps that are interactive, responsive and enjoyable to use.
+      </p>
+      <p>I’m currently exploring systems programming with Rust.</p>
+      <p>I love Linux, and NixOS in particular.</p>
+      <p>Away from computer science, I enjoy playing chess.</p>
+    </div>
+
+    <h2>Languages and tools</h2>
+    <dl>
+      {toolkit.map(({ name, items }) => (
+        <div class="group">
+          <dt>{name}</dt>
+          <dd>
+            <ul>
+              {items.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          </dd>
+        </div>
+      ))}
+    </dl>
+  </div>
+</BaseLayout>
+
+<style>
+  .page {
+    padding-block: calc(4rem + var(--space-2xl)) var(--space-3xl);
+  }
+
+  .intro {
+    max-width: 60ch;
+    margin-block: var(--space-xl) var(--space-2xl);
+  }
+
+  .intro p {
+    margin-bottom: var(--space-md);
+  }
+
+  h2 {
+    margin-bottom: var(--space-lg);
+    font-size: var(--text-xl);
+  }
+
+  dl {
+    margin: 0;
+  }
+
+  .group {
+    display: grid;
+    gap: var(--space-sm);
+    padding-block: var(--space-md);
+    border-top: var(--rule-hair) solid var(--color-rule);
+  }
+
+  @media (min-width: 40rem) {
+    .group {
+      grid-template-columns: 14rem 1fr;
+    }
+  }
+
+  dt {
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+  }
+
+  dd {
+    margin: 0;
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    padding: 0.25em 0.8em;
+    border: var(--rule-hair) solid var(--color-rule);
+    border-radius: 999px;
+    background: var(--color-paper-hi);
+    font-size: var(--text-sm);
+  }
+</style>
