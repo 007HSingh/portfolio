@@ -11,21 +11,29 @@ const external = [
 
 <header class="site-header" data-header>
   <div class="container-wide bar">
-    <a href="/" class="wordmark">
-      {site.name}
-    </a>
-    <nav aria-label="Primary">
+    <div class="start">
+      <a href="/" class="wordmark">
+        {site.name}
+      </a>
+      <nav aria-label="Primary">
+        <ul>
+          {navItems.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                aria-current={
+                  current.startsWith(item.href) ? "page" : undefined
+                }
+              >
+                {item.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </div>
+    <nav aria-label="Contact">
       <ul>
-        {navItems.map((item) => (
-          <li>
-            <a
-              href={item.href}
-              aria-current={current.startsWith(item.href) ? "page" : undefined}
-            >
-              {item.label}
-            </a>
-          </li>
-        ))}
         {external.map((item) => (
           <li class:list={{ wide: item.label !== "GitHub" }}>
             <a href={item.href}>{item.label}</a>
@@ -70,6 +78,12 @@ const external = [
     text-decoration: none;
   }
 
+  .start {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xl);
+  }
+
   ul {
     display: flex;
     gap: var(--space-lg);
@@ -110,6 +124,7 @@ const external = [
   }
 
   @media (max-width: 40rem) {
+    .start,
     ul {
       gap: var(--space-xs);
     }
