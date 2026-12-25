@@ -1,0 +1,25 @@
+---
+title: Suraksha Mitra
+summary: A personal safety and SOS app for Android, paired with a wearable band
+stack: [Kotlin, Jetpack Compose, Hilt, Room, Retrofit, Vosk]
+role: Android developer
+repo: https://github.com/Harshraj112/surakshaMitra
+featured: true
+order: 2
+status: shipped
+---
+
+## Problem
+
+Someone in danger may not be able to unlock a phone and make a call. Suraksha Mitra combines an Android app, a backend and a wearable SOS band.
+
+## My part
+
+I built the entire Android app. The backend and the band hardware are not my work.
+
+## Approach
+
+- Jetpack Compose with Material 3, split into data, domain, dependency injection and UI layers
+- Offline keyword detection with Vosk, so voice triggering needs no network
+- Bluetooth link to the SOS band, and location through Google Play services
+- Login with OTP, a panic screen, emergency contacts and an emergency directory

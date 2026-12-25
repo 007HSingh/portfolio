@@ -1,0 +1,102 @@
+---
+import { render, type CollectionEntry } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { getProjects } from "../../lib/projects";
+
+export async function getStaticPaths() {
+  const projects = await getProjects();
+  return projects.map((project) => ({
+    params: { slug: project.id },
+    props: { project },
+  }));
+}
+
+interface Props {
+  project: CollectionEntry<"projects">;
+}
+
+const { project } = Astro.props;
+const { title, summary, stack, repo, demo } = project.data;
+const { Content } = await render(project);
+---
+
+<BaseLayout title={title} description={summary}>
+  <article class="container-wide page">
+    <h1>{title}</h1>
+    <p class="lead">{summary}.</p>
+    <ul class="stack" aria-label="Tech stack">
+      {stack.map((item) => (
+        <li>{item}</li>
+      ))}
+    </ul>
+    <div class="actions">
+      {repo && (
+        <a class="btn btn-primary" href={repo}>
+          Source code
+        </a>
+      )}
+      {demo && (
+        <a class="btn" href={demo}>
+          Live demo
+        </a>
+      )}
+    </div>
+    <div class="body">
+      <Content />
+    </div>
+    <p>
+      <a class="btn btn-primary" href="/projects/">
+        All projects
+      </a>
+    </p>
+  </article>
+</BaseLayout>
+
+<style>
+  .page {
+    padding-block: calc(4rem + var(--space-2xl)) var(--space-3xl);
+  }
+
+  .stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    margin: var(--space-md) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .stack li {
+    padding: 0.25em 0.8em;
+    border: var(--rule-hair) solid var(--color-rule);
+    border-radius: 999px;
+    background: var(--color-paper-hi);
+    font-size: var(--text-sm);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+    margin-top: var(--space-lg);
+  }
+
+  .body {
+    max-width: 65ch;
+    margin-block: var(--space-2xl);
+  }
+
+  .body :global(h2) {
+    margin-block: var(--space-xl) var(--space-sm);
+    font-size: var(--text-xl);
+  }
+
+  .body :global(:is(p, ul)) {
+    margin-bottom: var(--space-md);
+  }
+
+  .body :global(ul) {
+    list-style: disc;
+    padding-left: var(--space-lg);
+  }
+</style>

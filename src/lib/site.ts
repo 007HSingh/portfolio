@@ -34,4 +34,6 @@ export const skills = [
 ] as const;
 
 // Routes appear here only once the page exists
-export const navItems: readonly { label: string; href: string }[] = [];
+export const navItems: readonly { label: string; href: string }[] = [
+  { label: "Projects", href: "/projects" },
+];

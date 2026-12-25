@@ -14,7 +14,8 @@
 | Tokens, fonts, layout | Tokens in `src/styles/tokens.css`; the layout loads Hedvig Letters Serif and Geist; Geist Mono and Newsreader are installed but not loaded (Newsreader waits for the blog) |
 | Knight | Live hero board (`src/components/islands/KnightsTour.astro`) whose knight jumps out to follow the scroll (`src/lib/companion.ts`, 7 tests; `src/scripts/companion.ts`; hand-over in `src/lib/live-knight.ts`), on `feat/tour-replacement` (ADR-030) |
 | Cover intro | Rug cover on `feat/tear-intro`, PR #5 (ADR-029), replacing the torn cover: `src/components/home/Cover.astro` and the tiled weave in `src/assets/rug-weave.webp`. Two panels that only move with `transform` |
-| Blog, projects, about | Not started (nav list in `src/lib/site.ts` is empty until pages exist) |
+| Projects | `/projects` and two case studies on `feat/projects` |
+| Blog, about | Not started |
 | Deploy | Developer sets `SITE_URL` as a Workers Builds build variable (not a runtime variable; static-asset Workers have none) |
 
 ## 2. Blocked On Developer
@@ -25,11 +26,12 @@ Nothing blocks development. Decisions pending: OQ-9 (comments/analytics, default
 
 1. Merge `fix/stack-layout-shift`, then re-run PageSpeed Insights on desktop. Last production run (2026-12-25): mobile 100, desktop 94 with CLS 0.144, which this fix addresses.
 2. Check on real devices: the board backdrop's animation smoothness and horizon fade, the knight's jump and follow on a trackpad and a phone, and tapping to skip the cover.
-3. Then `feat/projects`, `feat/blog`, `feat/about`. One real project write-up will do more for visitors than any visual change.
+3. Review the `feat/projects` wording; update the HoldMeToIt page once duels merges upstream. Then `feat/blog`, `feat/about`. One real project write-up will do more for visitors than any visual change.
 
 ## 4. Session Log
 
 ### Session 11 — 2026-12-25
+- Added `/projects`, both case-study pages and the home list on `feat/projects`.
 - Fixed a desktop layout shift on `fix/stack-layout-shift`: the `js` class is now set in the head, so the ticker never paints wrapped.
 - Added the 3D chessboard backdrop (ADR-031) on `feat/board-backdrop`: `src/components/home/BoardBackdrop.astro`, CSS only.
 - Verified in the sandbox: `check`, `lint`, `format:check`, `test`, `build`; desktop and 390px screenshots, motion running, no sideways overflow. Lighthouse mobile in a GPU-less lab went from 71-74 to 66-69. Not verified: a real GPU.
