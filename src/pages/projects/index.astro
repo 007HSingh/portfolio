@@ -10,7 +10,7 @@ const tags = [...new Set(projects.flatMap(({ data }) => data.stack))].sort();
 <BaseLayout title="Projects" description="Projects by Harsh Singh.">
   <div class="container-wide page">
     <h1>Projects</h1>
-    <!-- Hidden without scripting, where every project stays listed -->
+    <!-- Hidden until its script runs, where every project stays listed -->
     <div class="filters" role="group" aria-label="Filter by technology">
       <button type="button" class="btn" data-tag="" aria-pressed="true">
         All
@@ -41,6 +41,8 @@ const tags = [...new Set(projects.flatMap(({ data }) => data.stack))].sort();
       });
     });
   });
+  // Reveal the filter only once its buttons work
+  document.documentElement.classList.add("filters-ready");
 </script>
 
 <style>
@@ -55,7 +57,7 @@ const tags = [...new Set(projects.flatMap(({ data }) => data.stack))].sort();
     margin-block: var(--space-xl);
   }
 
-  :global(html.js) .filters {
+  :global(html.filters-ready) .filters {
     display: flex;
   }
 

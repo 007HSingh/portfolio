@@ -9,19 +9,29 @@ interface Props {
 const { projects, level: Heading = "h2" } = Astro.props;
 ---
 
-<ul class="projects">
-  {projects.map(({ id, data }) => (
-    <li data-tags={data.stack.join("|")}>
-      <Heading>
-        <a href={`/projects/${id}/`}>{data.title}</a>
-      </Heading>
-      <p>{data.summary}</p>
-      <p class="stack-line">{data.stack.join(" / ")}</p>
-    </li>
-  ))}
-</ul>
+{projects.length === 0 ? (
+  <p class="empty">No projects to show yet.</p>
+) : (
+  <ul class="projects">
+    {projects.map(({ id, data }) => (
+      <li data-tags={data.stack.join("|")}>
+        <Heading>
+          <a href={`/projects/${id}/`}>{data.title}</a>
+        </Heading>
+        <p>{data.summary}</p>
+        <p class="stack-line">{data.stack.join(" / ")}</p>
+      </li>
+    ))}
+  </ul>
+)}
 
 <style>
+  .empty {
+    padding-block: var(--space-lg);
+    border-block: var(--rule-hair) solid var(--color-rule);
+    color: var(--color-muted);
+  }
+
   .projects {
     margin: 0;
     padding: 0;
