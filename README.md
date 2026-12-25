@@ -1,96 +1,97 @@
-# Portfolio
+<div align="center">
 
-Personal portfolio and blog, built mostly with AI assistance under a documented protocol.
+# ♞ Harsh Singh
 
-> **Status:** Phase 0 (foundation). No application code yet. See `HANDOFF.md`.
+**A portfolio played on a chessboard.**
 
-## Read These First
+[**Visit the site**](https://harsh-portfolio.singhharsh25032008.workers.dev)
 
-| File | What it governs |
+![Astro](https://img.shields.io/badge/Astro-BC52EE?logo=astro&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-0F172A?logo=tailwindcss&logoColor=38BDF8)
+![Cloudflare Workers](https://img.shields.io/badge/Cloudflare_Workers-F38020?logo=cloudflare&logoColor=white)
+![Nix](https://img.shields.io/badge/Nix-5277C3?logo=nixos&logoColor=white)
+
+</div>
+
+## The opening
+
+- **A live knight’s tour** plays out on the home page, one square at a time.
+- **The knight jumps off the board** and follows you down to the stack.
+- **A 3D chessboard floor** glides behind the page, built with CSS alone.
+- **Project case studies** with a technology filter.
+- **Motion that knows when to stop:** reduced-motion settings are respected.
+
+## The map
+
+| Route | What’s there |
 | :-- | :-- |
-| `AGENTS.md` | Stack, laws, git rules, quality gates, when to ask |
-| `DESIGN.md` | Palette, typography, motion, the home-page effect |
-| `FEATURES.md` | Routes, content model, behavior |
-| `docs/DECISIONS.md` | Ratified decisions and open questions |
-| `ROADMAP.md` | Phases and gates |
-| `HANDOFF.md` | Current state and the exact next step |
+| `/` | Hero, stack and featured projects |
+| `/projects` | Every project, filterable by technology |
+| `/about` | Who I am and what I work with |
+| `/blog` | Coming soon |
 
-## Stack
+## Under the hood
 
-Astro · TypeScript · Tailwind CSS 4 · MDX content collections · Vitest · Playwright · pnpm. Static output hosted on Cloudflare Workers (free `*.workers.dev` URL). Dev environment: Nix flake + direnv.
+Astro with TypeScript, Tailwind CSS 4 and MDX content collections. GSAP and Lenis drive the scrolling. Vitest covers the logic, and the static build is served by Cloudflare Workers.
 
-## First-Time Setup (NixOS / any Nix machine)
+## Run it
 
-The bootstrap is the only commit made straight on `main`. After it, all work follows the branch workflow below.
-
-```bash
-git init -b main
-git config commit.template .gitmessage
-git add -A                  # flakes only see tracked files
-nix flake lock              # creates flake.lock
-git add flake.lock
-git commit -F - <<'MSG'
-chore: bootstrap project governance and dev environment
-
-- Add governance docs (AGENTS, DESIGN, FEATURES, ROADMAP, HANDOFF, CHANGELOG)
-- Add Nix flake dev shell with direnv, Node 22 and pnpm, plus flake.lock
-- Add CI workflow, Dependabot, CODEOWNERS and PR template
-- Add CodeRabbit config, commit message template and editor config
-- Add Prettier and git attribute config, MIT license, wrangler template
-MSG
-
-direnv allow                # enters the dev shell
-node -v                     # must satisfy Astro's engines field (>= 22.23.4 at time of writing)
-```
-
-Create the GitHub repo, push `main`, then create `dev`:
-
-```bash
-gh repo create portfolio --public --source=. --remote=origin --push
-git switch -c dev
-git push -u origin dev
-```
-
-Then follow the settings checklist under Git Workflow (default branch `dev`, branch protection, CodeRabbit app, Cloudflare production branch `main`).
-
-If `node -v` is older than Astro requires, do this on a feature branch: `git switch -c chore/nix-update dev`, run `nix flake update`, commit `flake.lock`, and open a PR into `dev`.
-
-### NixOS notes
-
-- Playwright (Phase 2+): npm-downloaded browsers do not run on NixOS. When e2e tests are added, the flake will provide browsers via `playwright-driver.browsers`, and the `@playwright/test` version must match nixpkgs' `playwright-driver`. CI runs the e2e suite on Ubuntu, so local e2e is optional.
-- Deploys use Cloudflare Workers Builds (connected to the GitHub repo in the Cloudflare dashboard), so local `workerd` is never needed. Use `astro preview` to check the static build.
-- CI uses `actions/setup-node` and pnpm, not Nix, on purpose.
-- `package.json` pins `pnpm@12.30.1`. If nixpkgs ships an older pnpm, pnpm downloads the pinned version itself on first run, so the first command needs network access.
-
-## Local Development (after scaffold)
+You need Node 22 and pnpm. With Nix and direnv, `direnv allow` provides both.
 
 ```bash
 pnpm install
-pnpm dev           # http://localhost:4321
-pnpm check && pnpm lint && pnpm test && pnpm build
+pnpm dev        # http://localhost:4321
 ```
 
-## Deploy
+Before opening a pull request:
 
-Cloudflare dashboard -> Workers & Pages -> create from Git -> pick this repo, then check the build settings:
-
-- **Build command:** `pnpm build` (the build log must show it running, otherwise `dist/` is missing)
-- **Deploy command (production branch):** `npx wrangler deploy`
-- **Non-production branch deploy command:** `npx wrangler preview`, which requires the `previews` block in `wrangler.jsonc` (kept empty on purpose); `npx wrangler versions upload` is the older alternative
-- **Build variable:** `SITE_URL` set to the live `*.workers.dev` URL, so canonical links and the sitemap are correct
-- **Production branch:** `main`, so only pushes to `main` deploy to the live site; other branches get previews
-
-## Git Workflow
-
-```text
-feat/<slice> -> PR into dev -> CodeRabbit review + CI -> squash merge -> dev -> ff-only to main -> deploy
+```bash
+pnpm check && pnpm lint && pnpm format:check && pnpm test && pnpm build
 ```
 
-- Work happens on short-lived branches cut from `dev`; nobody commits directly to `dev` or `main`.
-- Suggested GitHub settings: make `dev` the default branch so new PRs target it and CodeRabbit reviews them, and protect `dev` and `main` (require PR and passing CI on `dev`).
-- Install the CodeRabbit GitHub app on the repo; `.coderabbit.yaml` carries the project rules.
-- Full rules: `AGENTS.md` section 6.
+## Add a project
 
-## Writing a Blog Post (after scaffold)
+Create `src/content/projects/<slug>.mdx`. The filename becomes the URL.
 
-Create `src/content/blog/<slug>.mdx` with frontmatter (`title`, `description`, `pubDate`, `tags`, optional `draft: true`). The slug is the filename and must never change after publishing.
+```yaml
+---
+title: My project
+summary: One line, 160 characters at most
+stack: [Kotlin, Jetpack Compose]
+repo: https://github.com/you/project # optional
+featured: true # shows on the home page
+order: 3
+status: shipped # shipped, in-progress or archived
+---
+```
+
+## How it’s built
+
+This site is built mostly with AI assistance, under a written protocol that keeps decisions from drifting.
+
+| File | What it governs |
+| :-- | :-- |
+| [`AGENTS.md`](AGENTS.md) | Stack, rules, Git workflow and quality gates |
+| [`DESIGN.md`](DESIGN.md) | Palette, type and motion |
+| [`FEATURES.md`](FEATURES.md) | Routes and content model |
+| [`docs/DECISIONS.md`](docs/DECISIONS.md) | Ratified decisions |
+| [`ROADMAP.md`](ROADMAP.md) | Phases |
+| [`HANDOFF.md`](HANDOFF.md) | Current state and next step |
+
+Work goes from a short-lived branch to `dev` by squash merge, after CI and CodeRabbit review. Releasing is a fast-forward of `main`, which deploys the site.
+
+<details>
+<summary>Deploy settings (Cloudflare Workers Builds)</summary>
+
+- Build command: `pnpm build`
+- Deploy command: `npx wrangler deploy`
+- Non-production branches: `npx wrangler preview`
+- Build variable: `SITE_URL`, set to the live URL
+- Production branch: `main`
+
+</details>
+
+## License
+
+Code is [MIT](LICENSE). Written content is © Harsh Singh, all rights reserved.
