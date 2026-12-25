@@ -1,7 +1,7 @@
 # DECISIONS.md — Ratified Decisions & Open Questions
 
 > Agents: if a task depends on an open question, ask the developer. Each question has a recommended default so work can continue if the developer says "your call".
-> **Last Updated:** 2026-12-19 (Session 11)
+> **Last Updated:** 2026-12-25 (Session 11)
 
 ## Ratified Decisions
 

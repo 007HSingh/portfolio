@@ -23,8 +23,8 @@ Nothing blocks development. Decisions pending: OQ-9 (comments/analytics, default
 
 ## 3. NEXT STEP
 
-1. Open the PR for `feat/tour-replacement` into `dev`, then run PageSpeed Insights on the preview deploy: the lab numbers below came from a sandbox with no GPU.
-2. Check on real devices: the knight's jump and follow on a trackpad and a phone, and tapping to skip the cover.
+1. Merge the PR for `feat/board-backdrop` into `dev`, then run PageSpeed Insights on the preview deploy: the lab numbers below came from a sandbox with no GPU.
+2. Check on real devices: the board backdrop's animation smoothness and horizon fade on a real GPU, the knight's jump and follow on a trackpad and a phone, and tapping to skip the cover.
 3. Then `feat/projects`, `feat/blog`, `feat/about`. One real project write-up will do more for visitors than any visual change.
 
 ## 4. Session Log
