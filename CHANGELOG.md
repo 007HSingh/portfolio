@@ -4,6 +4,9 @@ Notable changes, newest first, grouped by ISO date. Tag visitor-visible changes 
 
 ## 2026-12-25
 
+### A tidier underline [user]
+The underline on project names no longer touches the description below.
+
 ### A blog is on the way [user]
 There is now a Blog page, holding its place until the first post.
 

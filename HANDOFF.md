@@ -32,6 +32,7 @@ Nothing blocks development. Decisions pending: OQ-9 (comments/analytics, default
 ## 4. Session Log
 
 ### Session 11 — 2026-12-25
+- Raised the project name underline on `fix/title-underline`.
 - Added a `/blog` placeholder and added a hover underline to project names on `feat/blog`.
 - Added `/projects`, both case-study pages and the home list on `feat/projects`.
 - Fixed a desktop layout shift on `fix/stack-layout-shift`: the `js` class is now set in the head, so the ticker never paints wrapped.
