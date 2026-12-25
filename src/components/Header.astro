@@ -124,9 +124,12 @@ const external = [
   }
 
   @media (max-width: 40rem) {
-    .start,
-    ul {
+    .start {
       gap: var(--space-xs);
+    }
+
+    ul {
+      gap: 0;
     }
 
     nav a {
@@ -136,6 +139,17 @@ const external = [
     /* No room beside the page links; both are also lower on the page */
     .wide {
       display: none;
+    }
+  }
+
+  /* Keep the row on screen at 320px */
+  @media (max-width: 22rem) {
+    .wordmark {
+      font-size: var(--text-lg);
+    }
+
+    nav a {
+      padding-inline: 0.25rem;
     }
   }
 </style>
