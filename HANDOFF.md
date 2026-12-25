@@ -23,13 +23,14 @@ Nothing blocks development. Decisions pending: OQ-9 (comments/analytics, default
 
 ## 3. NEXT STEP
 
-1. Merge the PR for `feat/board-backdrop` into `dev`, then run PageSpeed Insights on the preview deploy: the lab numbers below came from a sandbox with no GPU.
-2. Check on real devices: the board backdrop's animation smoothness and horizon fade on a real GPU, the knight's jump and follow on a trackpad and a phone, and tapping to skip the cover.
+1. Merge `fix/stack-layout-shift`, then re-run PageSpeed Insights on desktop. Last production run (2026-12-25): mobile 100, desktop 94 with CLS 0.144, which this fix addresses.
+2. Check on real devices: the board backdrop's animation smoothness and horizon fade, the knight's jump and follow on a trackpad and a phone, and tapping to skip the cover.
 3. Then `feat/projects`, `feat/blog`, `feat/about`. One real project write-up will do more for visitors than any visual change.
 
 ## 4. Session Log
 
 ### Session 11 — 2026-12-25
+- Fixed a desktop layout shift on `fix/stack-layout-shift`: the `js` class is now set in the head, so the ticker never paints wrapped.
 - Added the 3D chessboard backdrop (ADR-031) on `feat/board-backdrop`: `src/components/home/BoardBackdrop.astro`, CSS only.
 - Verified in the sandbox: `check`, `lint`, `format:check`, `test`, `build`; desktop and 390px screenshots, motion running, no sideways overflow. Lighthouse mobile in a GPU-less lab went from 71-74 to 66-69. Not verified: a real GPU.
 

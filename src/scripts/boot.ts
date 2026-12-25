@@ -4,8 +4,6 @@ const root = document.documentElement;
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const finePointer = matchMedia("(pointer: fine)").matches;
 
-root.classList.add("js");
-
 const header = document.querySelector<HTMLElement>("[data-header]");
 const progress = header?.querySelector<HTMLElement>("[data-progress]");
 let lastY = scrollY;
