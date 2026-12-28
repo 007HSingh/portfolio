@@ -21,6 +21,8 @@ describe("site config", () => {
     const css = readFileSync("src/styles/tokens.css", "utf8");
     expect(css).toContain("--color-paper: oklch(97.2% 0.006 215)");
     expect(site.themeColor).toBe("#f1f7f8");
+    expect(css).toContain("--color-paper: oklch(19% 0.022 248)");
+    expect(site.themeColorDark).toBe("#0c151d");
   });
 
   it("only links nav items to absolute site paths", () => {
