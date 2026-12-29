@@ -10,13 +10,13 @@
 | :-- | :-- |
 | Governance docs | Up to date |
 | Scaffold | Merged into `dev` (PR #1) |
-| Pages | `/` (hero, ticker, stack with companion knight, contact), `/404` (stalemate), `robots.txt`, sitemap |
+| Pages | `/`, `/projects` and two case studies, `/about`, `/blog` (placeholder), `/404`, `robots.txt`, sitemap |
 | Tokens, fonts, layout | Tokens in `src/styles/tokens.css`; the layout loads Hedvig Letters Serif and Geist; Geist Mono and Newsreader are installed but not loaded (Newsreader waits for the blog) |
-| Knight | Live hero board (`src/components/islands/KnightsTour.astro`) whose knight jumps out to follow the scroll (`src/lib/companion.ts`, 7 tests; `src/scripts/companion.ts`; hand-over in `src/lib/live-knight.ts`), on `feat/tour-replacement` (ADR-030) |
+| Knight | Live hero board (`src/components/islands/KnightsTour.astro`) whose knight jumps out to follow the scroll (`src/lib/companion.ts`, 7 tests; `src/scripts/companion.ts`; hand-over in `src/lib/live-knight.ts`) (ADR-030) |
 | Theme | Light and dark, following the device (ADR-032). The intro cover was removed (ADR-033) |
-| Projects | `/projects` and two case studies on `feat/projects` |
-| Blog | Placeholder page at `/blog` |
-| About | `/about` and the grouped home Stack on `feat/about`, in review |
+| SEO | Default social image `public/og.png`, `Person` data on the home page |
+| Blog | Placeholder until there is a first post |
+| About | Introduction, what I am looking for, contact links, tools |
 | Deploy | Developer sets `SITE_URL` as a Workers Builds build variable (not a runtime variable; static-asset Workers have none) |
 
 ## 2. Blocked On Developer
@@ -25,11 +25,16 @@ Nothing blocks development. Decisions pending: OQ-9 (comments/analytics, default
 
 ## 3. NEXT STEP
 
-1. Merge `fix/stack-layout-shift`, then re-run PageSpeed Insights on desktop. Last production run (2026-12-25): mobile 100, desktop 94 with CLS 0.144, which this fix addresses.
-2. Check on real devices: the board backdrop's animation smoothness and horizon fade, the knight's jump and follow on a trackpad and a phone, and both themes on a phone.
-3. Review the `feat/projects` wording; update the HoldMeToIt page once duels merges upstream. Then merge `feat/about`. `/blog` is a placeholder until there is a first post. One real project write-up will do more for visitors than any visual change.
+1. Merge `feat/seo-and-about`, release to `main`, then check the link preview and run PageSpeed Insights.
+2. Check on real devices: the board backdrop, the knight's jump and follow on a trackpad and a phone, and both themes on a phone.
+3. Update the HoldMeToIt page once duels merges upstream. Write a first blog post, then build the blog.
 
 ## 4. Session Log
+
+### Session 13 — 2026-12-29
+- External and email links open in a new tab.
+- Added the social image, `Person` data and the About contact section on `feat/seo-and-about`; brought ROADMAP, FEATURES and this file up to date.
+- axe-core 4.10.3 in headless Chromium: no violations on every page at 360px and 1350px in both themes, with reduced motion.
 
 ### Session 12 — 2026-12-28
 - Added the device-driven dark theme (ADR-032) and removed the rug cover (ADR-033) on `feat/dark-theme`.

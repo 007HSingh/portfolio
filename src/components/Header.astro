@@ -36,7 +36,9 @@ const external = [
       <ul>
         {external.map((item) => (
           <li class="wide">
-            <a href={item.href}>{item.label}</a>
+            <a target="_blank" rel="noopener noreferrer" href={item.href}>
+              {item.label}
+            </a>
           </li>
         ))}
       </ul>

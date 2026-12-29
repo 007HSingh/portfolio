@@ -31,12 +31,17 @@ const { Content } = await render(project);
     </ul>
     <div class="actions">
       {repo && (
-        <a class="btn btn-primary" href={repo}>
+        <a
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-primary"
+          href={repo}
+        >
           Source code
         </a>
       )}
       {demo && (
-        <a class="btn" href={demo}>
+        <a target="_blank" rel="noopener noreferrer" class="btn" href={demo}>
           Live demo
         </a>
       )}

@@ -20,6 +20,41 @@ import { site, toolkit } from "../lib/site";
       <p>Away from computer science, I enjoy playing chess.</p>
     </div>
 
+    <h2>What I’m looking for</h2>
+    <p>A full-stack internship in Android or web development.</p>
+    <ul class="contact" aria-label="Contact links">
+      <li>
+        <a
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-primary"
+          href={`mailto:${site.email}`}
+        >
+          Email me
+        </a>
+      </li>
+      <li>
+        <a
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn"
+          href={site.links.github}
+        >
+          GitHub
+        </a>
+      </li>
+      <li>
+        <a
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn"
+          href={site.links.linkedin}
+        >
+          LinkedIn
+        </a>
+      </li>
+    </ul>
+
     <h2>Languages and tools</h2>
     <dl>
       {toolkit.map(({ name, items }) => (
@@ -55,6 +90,16 @@ import { site, toolkit } from "../lib/site";
   h2 {
     margin-bottom: var(--space-lg);
     font-size: var(--text-xl);
+  }
+
+  .contact {
+    margin-block: var(--space-lg) var(--space-2xl);
+  }
+
+  .contact li {
+    padding: 0;
+    border: 0;
+    background: none;
   }
 
   dl {
