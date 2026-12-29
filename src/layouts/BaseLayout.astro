@@ -5,12 +5,15 @@ import "@fontsource-variable/geist";
 import Footer from "../components/Footer.astro";
 import Header from "../components/Header.astro";
 import { site } from "../lib/site";
+import { paperColors } from "../lib/theme-color";
+import tokens from "../styles/tokens.css?raw";
 
 interface Props {
   title?: string;
   description?: string;
 }
 
+const themeColor = paperColors(tokens);
 const { title, description = site.description } = Astro.props;
 const pageTitle = title ? `${title} | ${site.name}` : site.name;
 const canonical = new URL(Astro.url.pathname, Astro.site);
@@ -31,12 +34,12 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta
       name="theme-color"
       media="(prefers-color-scheme: light)"
-      content={site.themeColor}
+      content={themeColor.light}
     />
     <meta
       name="theme-color"
       media="(prefers-color-scheme: dark)"
-      content={site.themeColorDark}
+      content={themeColor.dark}
     />
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />

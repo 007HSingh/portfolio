@@ -34,6 +34,7 @@ Nothing blocks development. Decisions pending: OQ-9 (comments/analytics, default
 ### Session 12 — 2026-12-28
 - Added the device-driven dark theme (ADR-032) and removed the rug cover (ADR-033) on `feat/dark-theme`.
 - Verified in the sandbox: `check`, `lint`, `format:check`, `test`, `build`; every page screenshotted in dark mode with a contrast probe; a live light-to-dark switch repaints the board. Not verified: a real device.
+- Headless Chromium at 360px and 1350px, both themes, on `/`, `/projects`, the HoldMeToIt case study, `/about` and `/blog`: tabbing showed a focus indicator, no focused control or header link ran off screen, and no page errors. With reduced motion, short focus-outline and `transform` transitions still run. Real-device checks remain outstanding.
 
 ### Session 11 — 2026-12-25
 - Redesigned the Stack as a grouped sheet; the knight and focus effect follow only the group rows.

@@ -113,9 +113,13 @@ function startDotField() {
   const SPACING = 22;
   const RADIUS = 150;
   let accent = getComputedStyle(root).getPropertyValue("--color-accent").trim();
-  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
-    accent = getComputedStyle(root).getPropertyValue("--color-accent").trim();
-  });
+  matchMedia("(prefers-color-scheme: dark)").addEventListener(
+    "change",
+    () => {
+      accent = getComputedStyle(root).getPropertyValue("--color-accent").trim();
+    },
+    { signal }
+  );
   let dpr = 1;
   let mx = -9999;
   let my = -9999;
