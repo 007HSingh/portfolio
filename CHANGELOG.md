@@ -2,6 +2,14 @@
 
 Notable changes, newest first, grouped by ISO date. Tag visitor-visible changes `[user]`; leave tooling/infrastructure untagged.
 
+## 2026-12-28
+
+### Dark theme [user]
+The site now follows your device: on a dark setting it switches to a charcoal version of the design.
+
+### No more intro cover [user]
+The page opens straight away; the rug cover is gone.
+
 ## 2026-12-25
 
 ### About, and a fuller stack [user]

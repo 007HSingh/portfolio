@@ -225,7 +225,7 @@ const route = path
     const visitedAt = new Array<number>(SQUARE_COUNT).fill(-Infinity);
     const trail: TrailSegment[] = [];
 
-    const colors = readColors();
+    let colors = readColors();
     let layout: Layout = { cell: 0, x0: 0, y0: 0 };
     let width = 0;
     let height = 0;
@@ -625,6 +625,15 @@ const route = path
     }).observe(hostEl);
 
     document.addEventListener("visibilitychange", sync);
+
+    // Canvas pixels keep old colors, so repaint when the device theme flips
+    matchMedia("(prefers-color-scheme: dark)").addEventListener(
+      "change",
+      () => {
+        colors = readColors();
+        resize();
+      }
+    );
 
     reducedMotion.addEventListener("change", () => {
       if (reducedMotion.matches) {

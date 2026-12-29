@@ -14,8 +14,9 @@ Components use semantic tokens only (AGENTS L3). The theme-color meta in `src/li
 | Text | `ink`, `muted` | muted is 5.7:1 on paper |
 | Rules | `rule` | hairlines only |
 | Signal | `accent` | buttons, trail, ticker marks; text on paper uses `accent-text` (5.5:1) |
-| Night band | `ink` background, `paper` text, `night-muted` | contact, ticker, footer |
-| Cover | `cover-shadow` | intro cover only, mixed with transparency |
+| Night band | `night` background, `night-ink` text, `night-muted` | contact, ticker, footer; dark in both themes |
+
+**Dark theme (ADR-032):** follows `prefers-color-scheme`. `tokens.css` overrides the same token names (paper `#0f0f12`, neutral charcoal, light ink, brighter orange text; it is not required to echo the light palette), so components stay theme-blind. Anything that caches a colour (canvas, dot field) re-reads it when the setting changes.
 
 The accent never fills more than about 5% of the first screen (Hallmark gate 23).
 
@@ -40,8 +41,7 @@ The accent never fills more than about 5% of the first screen (Hallmark gate 23)
 
 ## 5. Motion (ADR-024, ADR-025)
 
-- **Rug cover (ADR-029):** the first visit in a tab opens with two woven panels, a chessboard border and a knight medallion split across the seam. They hold, ease apart a sliver, then slide to the sides. Only `transform` moves. Any click, key, wheel or touch skips it; it never shows with reduced motion or scripting off, nor twice in one tab session. `?cover` forces it.
-- **First screen (when there is no cover):** CSS only (name rises out of a mask, guides draw, plate fades in). Nothing waits on JavaScript.
+- **First screen:** CSS only (name rises out of a mask, guides draw, plate fades in). Nothing waits on JavaScript.
 - **Companion knight (ADR-030):** on scroll the hero board's knight jumps out from its current spot in an arc (the board freezes its tour and hides its own knight), stands in the list's gutter beside each Stack row, rides away and fades after the last one, and lands back on the board on the way up, where the tour resumes. Position is a pure function of scroll (`src/lib/companion.ts`); one element moves by `transform` and `opacity` only.
 - **Board backdrop (ADR-031):** behind the home page, a chessboard floor in perspective glides toward the viewer on a seamless loop, fading into the paper at the horizon. CSS only; still with reduced motion.
 - **After first input or 4 s:** `src/scripts/motion.ts` loads GSAP (ScrollTrigger, SplitText) and Lenis for smooth scrolling.
