@@ -16,7 +16,7 @@ Components use semantic tokens only (AGENTS L3). The theme-color meta in `src/li
 | Signal | `accent` | buttons, trail, ticker marks; text on paper uses `accent-text` (5.5:1) |
 | Night band | `night` background, `night-ink` text, `night-muted` | contact, ticker, footer; dark in both themes |
 
-**Dark theme (ADR-032):** follows `prefers-color-scheme`. `tokens.css` overrides the same token names (paper `#0c151d`, light ink, brighter orange text), so components stay theme-blind. Anything that caches a colour (canvas, dot field) re-reads it when the setting changes.
+**Dark theme (ADR-032):** follows `prefers-color-scheme`. `tokens.css` overrides the same token names (paper `#0f0f12`, neutral charcoal, light ink, brighter orange text; it is not required to echo the light palette), so components stay theme-blind. Anything that caches a colour (canvas, dot field) re-reads it when the setting changes.
 
 The accent never fills more than about 5% of the first screen (Hallmark gate 23).
 

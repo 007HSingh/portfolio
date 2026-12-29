@@ -13,7 +13,7 @@ export const site = {
   },
   // Must match the --color-paper token; meta tags cannot read CSS variables
   themeColor: "#f1f7f8",
-  themeColorDark: "#0c151d",
+  themeColorDark: "#0f0f12",
 } as const;
 
 // One list; each entry is attested by the developer (ADR-026)
