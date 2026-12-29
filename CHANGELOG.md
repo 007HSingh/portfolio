@@ -2,6 +2,11 @@
 
 Notable changes, newest first, grouped by ISO date. Tag visitor-visible changes `[user]`; leave tooling/infrastructure untagged.
 
+## 2026-12-29
+
+### Link previews and a clearer ask [user]
+Shared links now show a preview image, and the About page says what I am looking for, with contact links.
+
 ## 2026-12-28
 
 ### Dark theme [user]

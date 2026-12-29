@@ -2,13 +2,13 @@
 
 > Hosting: Cloudflare Workers (Static Assets), no custom domain at launch. Owner: Harsh Singh (alias "Chessman" for playful touches).
 > Phase tags: `[P0]` foundation · `[P1]` core site · `[P2]` blog polish · `[P3]` extras.
-> **Last Updated:** 2026-12-19
+> **Last Updated:** 2026-12-29
 
 ## 1. Site Map
 
 | Route | Purpose | Phase |
 | :-- | :-- | :-- |
-| `/` | Home: Knight's Tour hero with terminal prompt, backend-leaning headline, featured projects, latest posts, contact CTA | P1 |
+| `/` | Home: Knight's Tour hero, headline, stack, featured projects, latest posts (with the blog), contact CTA | P1 |
 | `/about` | Longer story, skills, what I'm looking for, links | P1 |
 | `/projects` | Project grid, filterable by tag (no-JS fallback: all shown) | P1 |
 | `/projects/[slug]` | Case-study page: problem, approach, stack, outcome, links | P1 |
@@ -56,11 +56,9 @@ No invented metrics or claims. Every project must be real and linkable or clearl
 
 ## 3. Behavior Requirements
 
-- **[P1] Positioning:** headline leads with backend / distributed systems. Skills are shown in two honest tiers (AGENTS L11):
-  - **Working with:** Kotlin, Jetpack Compose, Java, Spring Boot, Docker, Nix.
-  - **Exploring (distributed backend):** Redis, Kafka, PostgreSQL, gRPC, Kubernetes, observability (OpenTelemetry, Prometheus, Grafana). The developer can promote any of these to "Working with" after shipping real projects.
+- **[P1] Positioning:** the headline is `site.tagline`. Skills are one list, each entry attested by the developer (ADR-026); About mirrors the GitHub profile (`toolkit` in `src/lib/site.ts`).
 - **[P1] Links:** GitHub `https://github.com/007HSingh`, LinkedIn `https://www.linkedin.com/in/harsh-singh-iiitkalyani`, email `singhharsh25032008@gmail.com` (shown in footer and About).
-- **[P1] Playful alias:** "Chessman" appears in small touches (terminal prompt `chessman@site:~$`, 404 as a "stalemate" page, footer). Real name "Harsh Singh" is the page title, About heading, and metadata.
+- **[P1] Playful alias:** "Chessman" appears in small touches (404 as a "stalemate" page, footer). Real name "Harsh Singh" is the page title, About heading, and metadata.
 - **[P1] Launch projects:** only **HoldMeToIt** and **Suraksha Mitra**. No resume page; no resume PDF.
   - *HoldMeToIt:* team project; the developer contributes to general development (bug fixes, new features). No claim of a specific lead role.
   - *Suraksha Mitra:* personal safety and SOS app with an Android client, a Node backend, and Arduino/GSM hardware for a wearable SOS band. the developer built the **entire Android app**; the page must say so and must not claim the backend or hardware.
@@ -79,4 +77,4 @@ No invented metrics or claims. Every project must be real and linkable or clearl
 
 ## 4. Non-Goals (for now)
 
-Light theme · CMS or admin UI · user accounts · comments backend · newsletter backend · i18n.
+CMS or admin UI · user accounts · comments backend · newsletter backend · i18n.
