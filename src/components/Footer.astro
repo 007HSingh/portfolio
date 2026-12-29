@@ -11,13 +11,23 @@ const year = new Date().getFullYear();
     </p>
     <ul>
       <li>
-        <a href={site.links.github}>GitHub</a>
+        <a target="_blank" rel="noopener noreferrer" href={site.links.github}>
+          GitHub
+        </a>
       </li>
       <li>
-        <a href={site.links.linkedin}>LinkedIn</a>
+        <a target="_blank" rel="noopener noreferrer" href={site.links.linkedin}>
+          LinkedIn
+        </a>
       </li>
       <li>
-        <a href={`mailto:${site.email}`}>Email</a>
+        <a
+          target="_blank"
+          rel="noopener noreferrer"
+          href={`mailto:${site.email}`}
+        >
+          Email
+        </a>
       </li>
     </ul>
     <p class="exit">exit 0</p>

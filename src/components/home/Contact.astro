@@ -5,17 +5,41 @@ import { site } from "../../lib/site";
 <section class="contact night" id="contact">
   <div class="container-wide">
     <h2 data-split>Say hello.</h2>
-    <a class="mail" href={`mailto:${site.email}`} data-reveal>
+    <a
+      target="_blank"
+      rel="noopener noreferrer"
+      class="mail"
+      href={`mailto:${site.email}`}
+      data-reveal
+    >
       {site.email}
     </a>
     <div class="actions" data-reveal>
-      <a class="btn btn-primary" href={`mailto:${site.email}`} data-magnetic>
+      <a
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn btn-primary"
+        href={`mailto:${site.email}`}
+        data-magnetic
+      >
         Email me
       </a>
-      <a class="btn btn-night" href={site.links.github} data-magnetic>
+      <a
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn btn-night"
+        href={site.links.github}
+        data-magnetic
+      >
         GitHub
       </a>
-      <a class="btn btn-night" href={site.links.linkedin} data-magnetic>
+      <a
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn btn-night"
+        href={site.links.linkedin}
+        data-magnetic
+      >
         LinkedIn
       </a>
     </div>

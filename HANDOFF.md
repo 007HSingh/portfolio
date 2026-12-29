@@ -32,6 +32,7 @@ Nothing blocks development. Decisions pending: OQ-9 (comments/analytics, default
 ## 4. Session Log
 
 ### Session 13 — 2026-12-29
+- External and email links open in a new tab.
 - Added the social image, `Person` data and the About contact section on `feat/seo-and-about`; brought ROADMAP, FEATURES and this file up to date.
 - axe-core 4.10.3 in headless Chromium: no violations on every page at 360px and 1350px in both themes, with reduced motion.
 
